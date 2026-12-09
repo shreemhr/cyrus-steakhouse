@@ -606,18 +606,6 @@ ROOMS = [
     ("Atrium Terrace", 450, [30, 0, 0, 50, 0, 60, 0]),
 ]
 LAYOUTS = ["Banquet", "Conference", "Square", "Reception", "School Room", "Theatre", "U-Shape"]
-HOST = [
-    ("Host an event", "Book or request a proposal online to start planning your event.", "Plan an event",
-     "https://groups.hilton.com/guest-events?tenant_config_id=51e0cf8d-e6c4-4727-8f54-42cde32e48e9&hotel_code=TULES", "cal"),
-    ("Book a meeting space", "Find and book a meeting space for your attendees.", "Find a meeting space",
-     "https://www.hilton.com/en/group-search/?query=TULESES&brandCode=ES&numRooms=0&attendee_count=10", "pin"),
-    ("Stay together", "Reserve a room block in the hotel and pay later. One booking for your whole group.", "Reserve a room block",
-     "https://www.hilton.com/en/group-search/?query=TULESES&brandCode=ES&numRooms=10", "check"),
-    ("Create an attendee website", "Build a custom page to share with your group.", "Create your website",
-     "https://www.hilton.com/en/events/attendee-website/", "list"),
-]
-
-
 def sq(n, tag="b"):
     return f'<{tag} class="sq" data-sqft="{n}">{n:,}</{tag}>'
 
@@ -628,10 +616,6 @@ def banquet_page():
     st = "".join(
         f'<div class="bq-stat reveal"><b><span class="count" data-to="{v}"{f" data-sqft={sf}" if sf else ""}>0</span></b>'
         f'{"<i class=u>sq. ft.</i>" if sf else ""}<span>{lbl}</span></div>' for v, _, lbl, sf in stats)
-    host = "".join(
-        f'<a class="host-card reveal" href="{u}" target="_blank" rel="noopener"><span class="hc-n">0{n}</span><span class="hc-i">{IC[ic]}</span>'
-        f'<h3>{t}</h3><p>{d}</p><span class="hc-l">{l} {IC["arrow"]}</span></a>'
-        for n, (t, d, l, u, ic) in enumerate(HOST, 1))
     mx = 400
     rows = ""
     for nm, sf, vals in ROOMS:
@@ -665,17 +649,6 @@ def banquet_page():
 
 <section class="bq-stats pattern-plate"><div class="wrap bq-stat-row">{st}</div></section>
 
-<section class="sec light">
-  <div class="wrap">{section_head("Host an event", "Start <em>planning</em> today")}
-    <div class="host-grid">{host}</div>
-    <div class="honors reveal">
-      <div><span class="eyebrow">Hilton Honors</span><h3>Earn double Points when you host with Hilton</h3>
-      <p>Hilton Honors Members earn double Points on meetings and events. Use your Points for future stays, travel experiences, and more.</p>
-      <small>Subject to Terms and Conditions. Available at <a href="https://www.hilton.com/en/events/hilton-honors-group-event-bonus/non-participating-hotels/" target="_blank" rel="noopener">participating hotels</a> worldwide.</small></div>
-      <a class="btn btn-dark" href="https://www.hilton.com/en/events/hilton-honors-event-planner-program/" target="_blank" rel="noopener">Learn more {IC['arrow']}</a>
-    </div>
-  </div>
-</section>
 
 <section class="sec dark cap-sec">
   <div class="wrap">{section_head("Capacity chart", "Room <em>layouts</em>", light=True)}
