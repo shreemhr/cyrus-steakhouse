@@ -4,6 +4,7 @@ import os
 import json
 from html import escape
 from menu_data import FOOD, DRINKS, NOTE
+from events_data import EVENTS, VENUE, ADDRESS
 from icons import svg as icon_svg
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -14,7 +15,7 @@ TEL_EXT = "tel:+19186224000,7143"
 PHONES = f'<a href="{TEL_EXT}">{PHONE_EXT}</a>'
 ADDR1 = "3332 South 79th East Avenue"
 ADDR2 = "Tulsa, OK, 74145"
-OPENTABLE = "https://www.opentable.com/rest_profile.aspx?rid=1014172&restref=1014172"
+RES = "index.html#reservations-section"
 DIRECTIONS = "https://goo.gl/maps/1gngZWDQNXr"
 FACEBOOK = "https://www.facebook.com/profile.php?id=1738184636271248&ref=br_rs"
 TWITTER = "https://twitter.com/CyrusSteakhouse"
@@ -22,7 +23,7 @@ MAP = ("https://www.google.com/maps?sll=36.114981,-95.892804&q=3332+South+79th+E
        "Tulsa,+OK,+74145,+United+States&z=15&output=embed")
 
 NAV = [("Home", "index.html#home-section"), ("Restaurant", "index.html#restaurant-section"),
-       ("Menu", "food.html"),
+       ("Menu", "food.html"), ("Events", "events.html"),
        ("Reservations", "index.html#reservations-section"), ("Gallery", "gallery.html"),
        ("Contact Us", "contact.html")]
 
@@ -69,7 +70,7 @@ FAQS = [
     ("What are your hours?",
      "Our restaurant is open daily from 5p–10p. Room service is available 5p–11p, and the bar is open 5p–11p."),
     ("Do I need a reservation?",
-     "Reservations are required for parties of 6 or more. For smaller groups they are recommended. Book online with OpenTable, or call (918) 622-4000 Ext. 7143 from 5p–10p daily."),
+     "Reservations are required for parties of 6 or more. For smaller groups they are recommended. Reserve online with the reservation form on our home page, or call (918) 622-4000 Ext. 7143 from 5p–10p daily."),
     ("Where are you located?",
      "We are at 3332 South 79th East Avenue, Tulsa, OK, 74145. Tap “Get directions” in the Visit section for a map."),
     ("Can you accommodate dietary preferences or food allergies?",
@@ -125,7 +126,7 @@ def header(active):
     return f"""<header class="nav" id="nav">
   <div class="wrap nav-in">
     <a class="brand" href="index.html#home-section" aria-label="Cyrus Steakhouse &amp; Bar — Home"><img src="images/logo.webp" alt="Cyrus Steakhouse Tulsa" width="120" height="62"></a>
-    <nav aria-label="Main"><ul class="menu" id="menu">{items}<li class="menu-cta"><a class="btn btn-sm" href="{OPENTABLE}" target="_blank" rel="noopener">Find a Table</a></li></ul></nav>
+    <nav aria-label="Main"><ul class="menu" id="menu">{items}<li class="menu-cta"><a class="btn btn-sm" href="{RES}">Reserve a Table</a></li></ul></nav>
     <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
   </div>
 </header>
@@ -135,11 +136,11 @@ def header(active):
 def footer():
     return f"""<footer class="footer">
   <div class="wrap foot-grid">
-    <div class="foot-brand"><img src="images/logo.webp" alt="Cyrus Steakhouse Tulsa" width="170" height="88" loading="lazy">
+    <div class="foot-brand"><img src="images/logo.webp" alt="Cyrus Steakhouse Tulsa" width="170" height="88" decoding="async">
       <p>Locally Sourced × Crafted with Love</p></div>
     <div><h4>Visit</h4><address>Cyrus Steakhouse &amp; Bar<br>{ADDR1}<br>{ADDR2}<br>United States<br><a href="{TEL_EXT}">{PHONE_EXT}</a></address>
       <a class="text-link" href="{DIRECTIONS}" target="_blank" rel="noopener">Get Directions {IC['arrow']}</a></div>
-    <div><h4>Explore</h4><ul class="foot-links"><li><a href="food.html">Food Menu</a></li><li><a href="drinks.html">Drinks Menu</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="{OPENTABLE}" target="_blank" rel="noopener">Reservations</a></li></ul></div>
+    <div><h4>Explore</h4><ul class="foot-links"><li><a href="food.html">Food Menu</a></li><li><a href="drinks.html">Drinks Menu</a></li><li><a href="events.html">Events</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="{RES}">Reservations</a></li></ul></div>
     <div><h4>Hours</h4><ul class="foot-hours"><li><span>Restaurant</span>5p–10p</li><li><span>Room Service</span>5p–11p</li><li><span>Bar</span>5p–11p</li></ul>
       <div class="social"><a href="{FACEBOOK}" target="_blank" rel="noopener" aria-label="Facebook">{IC['fb']}</a><a href="{TWITTER}" target="_blank" rel="noopener" aria-label="Twitter / X">{IC['x']}</a></div></div>
   </div>
@@ -163,8 +164,8 @@ def items(lst):
     return "".join(item(i) for i in lst)
 
 
-def head(title, desc, body=""):
-    return HEAD.format(title=title, desc=desc, body=body)
+def head(title, desc, body="", extra=""):
+    return HEAD.format(title=title, desc=desc, body=body).replace("</head>", extra + "</head>", 1)
 
 
 def deco(*specs):
@@ -195,7 +196,7 @@ def home():
          "Craft &amp; Local Beer", "Tulsa’s Mother Road Spirit"] * 2)
 
     slides = "".join(
-        f'<figure class="slide" data-i="{i}"><img src="images/{f}.webp" alt="{escape(t)}" loading="lazy" draggable="false">'
+        f'<figure class="slide" data-i="{i}"><img src="images/{f}.webp" alt="{escape(t)}" decoding="async" draggable="false">'
         f'<figcaption><small>{c}</small><b>{escape(t)}</b><span>{escape(s)}</span></figcaption></figure>'
         for i, (f, t, s, c) in enumerate(SLIDES))
 
@@ -209,12 +210,12 @@ def home():
     gal = [("hangar-steak", "Aged &amp; grilled", "g-a"), ("bar", "The bar", "g-b"), ("rock-shrimp", "Crispy rock shrimp", "g-c"),
            ("ribeye", "Ribeye", "g-d"), ("lounge-fireplace", "The lounge", "g-e"), ("dining-mural", "Dining room", "g-f")]
     gal_html = "".join(
-        f'<a class="gp {c} reveal-img tilt" href="gallery.html" data-delay="{k*90}"><img src="images/{f}.webp" alt="{t}" loading="lazy">'
+        f'<a class="gp {c} tilt" href="gallery.html"><img src="images/{f}.webp" alt="{t}" decoding="async">'
         f'<span class="gp-cap"><b>{t}</b><i>+</i></span></a>' for k, (f, t, c) in enumerate(gal))
 
     return head("Cyrus Steakhouse & Bar | Tulsa, Oklahoma",
                 "Exceptional food and drink, excellent service, casually elegant. Premium aged steaks, craft cocktails and local favorites in Tulsa, OK.",
-                "home") + header("Home") + f"""
+                "home", '<link rel="preload" as="image" href="images/hero-dining.webp">') + header("Home") + f"""
 <main>
 <!-- HERO -->
 <section class="hero" id="home-section">
@@ -224,8 +225,7 @@ def home():
     <img class="hero-logo" src="images/logo.webp" alt="Cyrus Steakhouse Tulsa" width="260" height="134" fetchpriority="high">
     <p class="hero-kicker"><span></span>Steakhouse &amp; Bar · Tulsa, Oklahoma<span></span></p>
     <h1 class="hero-title"><span class="line"><em>unique</em> culinary</span><span class="line">experience</span></h1>
-    <p class="hero-tag">Locally Sourced <b>×</b> Crafted with Love</p>
-    <div class="hero-btns"><a class="btn" href="{OPENTABLE}" target="_blank" rel="noopener">Reserve a Table</a><a class="btn btn-ghost" href="food.html">View Our Menu</a></div>
+    <div class="hero-btns"><a class="btn" href="{RES}">Reserve a Table</a><a class="btn btn-ghost" href="food.html">View Our Menu</a></div>
   </div>
   <a class="scroll-cue" href="#restaurant-section" aria-label="Scroll down"><span></span></a>
 </section>
@@ -235,8 +235,8 @@ def home():
 <section class="sec light pattern-diamond" id="restaurant-section">
     <div class="wrap about">
     <div class="about-media">
-      <div class="frame f1 reveal-img"><img src="images/dining-fireplace.webp" alt="Cyrus dining room with fireplace" width="750" height="500" loading="lazy" data-speed="-0.04"></div>
-      <div class="frame f2 reveal-img" data-delay="200"><img src="images/farm-chicken.webp" alt="Farm chicken with mushrooms and warm potato salad" width="750" height="1125" loading="lazy"></div>
+      <div class="frame f1"><img src="images/dining-fireplace.webp" alt="Cyrus dining room with fireplace" width="750" height="500" decoding="async"></div>
+      <div class="frame f2"><img src="images/farm-chicken.webp" alt="Farm chicken with mushrooms and warm potato salad" width="750" height="1125" decoding="async"></div>
       <div class="badge-spin" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><path id="c" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#c">Locally Sourced · Crafted with Love · </textPath></text></svg><b>✦</b></div>
     </div>
     <div class="about-text">
@@ -250,7 +250,7 @@ def home():
   </div>
   <div class="wrap vst reveal">
     <div class="vst-photo">
-      <img src="images/bar.webp" alt="The bar at Cyrus Steakhouse" loading="lazy">
+      <img src="images/bar.webp" alt="The bar at Cyrus Steakhouse" decoding="async">
       <div class="vst-over"><small>Plan Your Visit</small><h3>Come Hungry,<br><em>Leave Happy</em></h3><p class="open-now" id="openNow" hidden></p></div>
     </div>
     <div class="vst-list">
@@ -283,38 +283,7 @@ def home():
   </div>
 </section>
 
-<!-- RESERVATIONS -->
-<section class="reserve" id="reservations-section">
-  <div class="reserve-bg" data-speed="0.2" style="--bg:url(../images/private-dining.webp)"></div><div class="reserve-shade"></div>
-  <div class="wrap reserve-in">
-    <div class="reserve-card reveal">
-      <span class="eyebrow">Powered by OpenTable</span>
-      <h2>Make a Reservation</h2><span class="orn"><i></i></span>
-      <a class="btn btn-lg" href="{OPENTABLE}" target="_blank" rel="noopener">Find a Table</a>
-      <p>Call <a href="{TEL_EXT}">{PHONE_EXT}</a> from 5p – 10p daily, or book online with OpenTable.</p>
-      <p class="req">Reservations required for parties of 6 or more.</p>
-    </div>
-  </div>
-</section>
-<!-- FAQ -->
-<section class="sec light faq-sec" id="faq-section">
-  <div class="wrap faq">
-    <div class="faq-intro">
-      <div class="sec-head reveal"><span class="eyebrow">FAQ</span><h2>Good to <em>know</em></h2><span class="orn"><i></i></span></div>
-      <p class="reveal">Quick answers to the things guests ask us most. Can’t find what you need? We’re happy to help.</p>
-      <div class="faq-help reveal">
-        <span class="fh-ico">{IC['phone']}</span>
-        <h4>Still have questions?</h4>
-        <p>Our team is happy to help with reservations, menu questions or special occasions.</p>
-        <a class="btn btn-sm" href="contact.html">Contact Us {IC['arrow']}</a>
-        <a class="fh-call" href="{TEL_EXT}">{PHONE_EXT}</a>
-      </div>
-    </div>
-    <div class="faq-list">{faq_html}</div>
-  </div>
-</section>
-<script type="application/ld+json">{faq_ld}</script>
-
+{events_home()}{reservation_section()}
 </main>
 """ + footer()
 
@@ -352,7 +321,7 @@ def menu_pages(kind):
 <div class="chipbar" id="chipbar"><div class="wrap"><div class="chips-scroll">{chips}</div></div></div>
 <main>
 {body}
-<section class="cta-strip"><div class="wrap"><h3>Hungry yet?</h3><a class="btn btn-dark" href="{OPENTABLE}" target="_blank" rel="noopener">Reserve a Table</a><span>or call <a href="{TEL_EXT}">{PHONE_EXT}</a></span></div></section>
+<section class="cta-strip"><div class="wrap"><h3>Hungry yet?</h3><a class="btn btn-dark" href="{RES}">Reserve a Table</a><span>or call <a href="{TEL_EXT}">{PHONE_EXT}</a></span></div></section>
 </main>
 """ + footer()
 
@@ -361,8 +330,8 @@ def menu_pages(kind):
 def gallery_page():
     figs = ""
     for i, (f, alt, cat, w, h) in enumerate(GALLERY):
-        figs += (f'<a class="g-item reveal" href="images/{f}.webp" data-cat="{cat}" data-alt="{escape(alt)}">'
-                 f'<img src="images/{f}.webp" alt="{escape(alt)}" width="{w}" height="{h}" loading="lazy">'
+        figs += (f'<a class="g-item" href="images/{f}.webp" data-cat="{cat}" data-alt="{escape(alt)}">'
+                 f'<img src="images/{f}.webp" alt="{escape(alt)}" width="{w}" height="{h}" decoding="async">'
                  f'<span class="g-cap"><i>+</i>{escape(alt)}</span></a>')
     return head("Gallery | Cyrus Steakhouse & Bar, Tulsa",
                 "Photos of the dining room, bar, lounge, chef and the food at Cyrus Steakhouse & Bar in Tulsa.",
@@ -422,6 +391,187 @@ def contact_page():
 """ + footer()
 
 
+# ───────────────────────── RESERVATION FORM + EVENTS ─────────────────────────
+from urllib.parse import quote
+from datetime import datetime, timedelta
+
+IC.update({
+    "cal": '<svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2zm12 8v10H5V10zM7 12h4v4H7z"/></svg>',
+    "lock": '<svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 00-5 5v3H6a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2v-8a2 2 0 00-2-2h-1V7a5 5 0 00-5-5zm-3 8V7a3 3 0 016 0v3z"/></svg>',
+    "note": '<svg viewBox="0 0 24 24"><path d="M12 3v10.500A3.500 3.500 0 1010 17V7h6V3z"/></svg>',
+    "ticket": '<svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4z"/></svg>',
+    "list": '<svg viewBox="0 0 24 24"><path d="M4 6h2v2H4zm4 0h12v2H8zm-4 5h2v2H4zm4 0h12v2H8zm-4 5h2v2H4zm4 0h12v2H8z"/></svg>',
+    "check": '<svg viewBox="0 0 24 24"><path d="M9 16.200L4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg>',
+    "user": '<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg>',
+})
+
+
+def res_form(fid, event=None):
+    """Reservation form. event=None → normal reservation. event=dict → date locked to the event, time editable."""
+    locked = f' data-locked="1" data-value="{event["date"]}"' if event else ""
+    kind = "event" if event else "reservation"
+    ename = escape(f'{event["title"]} – {event["sub"].replace("featuring ", "")}') if event else ""
+    slots = "17:00-21:00" if event else "17:00-21:30"
+    dflt = f' data-default="{event["start"]}"' if event else ""
+    hint = '<small class="hint">Date is fixed for this event</small>' if event else ""
+    return f"""<form class="rform" id="{fid}" data-kind="{kind}" data-event="{ename}" novalidate>
+  <div class="rgrid">
+    <div class="rf picker" data-picker="date"{locked}>
+      <label>Reservation Date <b>*</b></label>
+      <button type="button" class="pk-trigger" aria-haspopup="dialog" aria-expanded="false">{IC['lock'] if event else IC['cal']}<span class="pk-val" data-ph="Select a date">Select a date</span><i class="pk-caret"></i></button>
+      <input type="hidden" name="date"><div class="pk-pop" role="dialog" aria-label="Choose date" hidden></div>{hint}<em class="err"></em>
+    </div>
+    <div class="rf picker" data-picker="time" data-slots="{slots}"{dflt}>
+      <label>Time <b>*</b></label>
+      <button type="button" class="pk-trigger" aria-haspopup="dialog" aria-expanded="false">{IC['clock']}<span class="pk-val" data-ph="Select a time">Select a time</span><i class="pk-caret"></i></button>
+      <input type="hidden" name="time"><div class="pk-pop" role="dialog" aria-label="Choose time" hidden></div><em class="err"></em>
+    </div>
+    <div class="rf">
+      <label for="{fid}-g">Number of Guests <b>*</b></label>
+      <div class="stepper"><button type="button" data-d="-1" aria-label="Fewer guests">−</button><input id="{fid}-g" name="guests" type="text" inputmode="numeric" value="2" readonly><button type="button" data-d="1" aria-label="More guests">+</button></div><em class="err"></em>
+    </div>
+    <div class="rf"><label for="{fid}-n">Guest Name <b>*</b></label><input id="{fid}-n" name="name" type="text" autocomplete="name" placeholder="Your full name"><em class="err"></em></div>
+    <div class="rf"><label for="{fid}-p">Contact Number <b>*</b></label><input id="{fid}-p" name="phone" type="tel" autocomplete="tel" placeholder="(918) 000-0000"><em class="err"></em></div>
+    <div class="rf"><label for="{fid}-e">Email ID <b>*</b></label><input id="{fid}-e" name="email" type="email" autocomplete="email" placeholder="you@example.com"><em class="err"></em></div>
+    <div class="rf full"><label for="{fid}-m">Message</label><textarea id="{fid}-m" name="message" rows="3" placeholder="Special occasion, dietary needs, seating preference…"></textarea></div>
+  </div>
+  <button class="btn btn-lg rsubmit" type="submit"><span>{'Reserve for This Event' if event else 'Reserve a Table'}</span></button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+  <div class="rsuccess" hidden><span class="rs-check">{IC['check']}</span><h4>Request received!</h4><p class="rs-sum"></p><p>We’ll confirm your reservation shortly.</p></div>
+</form>"""
+
+
+def fmt_date(iso, long=False):
+    d = datetime.strptime(iso, "%Y-%m-%d")
+    return d.strftime("%A, %B %-d, %Y") if long else d
+
+
+def event_card(e):
+    d = fmt_date(e["date"])
+    return (f'<a class="ecard" href="event-{e["slug"]}.html" data-date="{e["date"]}">'
+            f'<div class="ec-img"><img src="images/{e["img"]}.webp" alt="{escape(e["alt"])}" width="1400" height="788" decoding="async">'
+            f'<span class="ec-date"><b>{d.day}</b><i>{d.strftime("%b")}</i></span><span class="ec-tag">{e["tag"]}</span>'
+            f'<span class="ec-status"></span></div>'
+            f'<div class="ec-body"><small>{d.strftime("%A")} · {e["time_label"].split(" to ")[0]}</small>'
+            f'<h3>{escape(e["title"])}</h3><p>{escape(e["sub"])}</p>'
+            f'<div class="ec-foot"><span class="ec-free">{IC["ticket"]}Entry Free</span><span class="ec-go">View Details {IC["arrow"]}</span></div></div></a>')
+
+
+def events_home():
+    cards = "".join(event_card(e) for e in EVENTS)
+    return f"""<!-- EVENTS -->
+<section class="sec dark events-sec" id="events-section">
+  <div class="wrap">{section_head("Events", "What’s <em>happening</em>", light=True)}
+    <div class="ev-grid" id="homeEvents">{cards}</div>
+    <div class="center reveal"><a class="btn" href="events.html">View All Events {IC['arrow']}</a></div>
+  </div>
+</section>
+
+"""
+
+
+def reservation_section():
+    return f"""<!-- RESERVATIONS -->
+<section class="reserve" id="reservations-section">
+  <div class="reserve-bg" data-speed="0.2" style="--bg:url(../images/private-dining.webp)"></div><div class="reserve-shade"></div>
+  <div class="wrap reserve-in">
+    <div class="reserve-card rcard reveal">
+      <span class="eyebrow">Book Your Table</span>
+      <h2>Make a Reservation</h2><span class="orn"><i></i></span>
+      <p class="r-note">Call <a href="{TEL_EXT}">{PHONE_EXT}</a> from 5p – 10p daily, or reserve online below.<br><b>Reservations required for parties of 6 or more.</b></p>
+      {res_form("resForm")}
+    </div>
+  </div>
+</section>
+"""
+
+
+def events_page():
+    cards = "".join(event_card(e) for e in EVENTS)
+    return head("Events | Cyrus Steakhouse & Bar", "Live music, trivia nights and special events. See present, upcoming and past events and reserve your table.",
+                "subpage") + header("Events") + page_hero("Events", "Our <em>Events</em>", "bar", "Live music, trivia &amp; special evenings") + f"""
+<main>
+<section class="sec light events-page">
+  <div class="wrap">
+    <div class="etabs reveal" role="tablist" id="etabs">
+      <button class="etab" role="tab" data-s="present">Present <i>0</i></button>
+      <button class="etab" role="tab" data-s="upcoming">Upcoming <i>0</i></button>
+      <button class="etab" role="tab" data-s="past">Past <i>0</i></button>
+      <span class="etab-ind"></span>
+    </div>
+    <div class="ev-grid ev-light" id="eventGrid">{cards}</div>
+    <div class="ev-empty" id="evEmpty" hidden><span>{IC['cal']}</span><h3>No events here yet</h3><p>Check the other tabs or come back soon — we’re always planning something.</p></div>
+  </div>
+</section>
+</main>
+""" + footer()
+
+
+def gcal_link(e):
+    s = datetime.strptime(e["date"] + " " + e["start"], "%Y-%m-%d %H:%M")
+    en = datetime.strptime(e["date"] + " " + e["end"], "%Y-%m-%d %H:%M") if e["end"] else s + timedelta(hours=2)
+    f = "%Y%m%dT%H%M%S"
+    return ("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + quote(f'{e["title"]} – {e["sub"].replace("featuring ", "")}')
+            + f"&dates={s.strftime(f)}/{en.strftime(f)}&ctz=America/Chicago&location=" + quote(f"{VENUE}, {ADDRESS}")
+            + "&details=" + quote(e["tagline"]))
+
+
+def event_page(e):
+    d = fmt_date(e["date"])
+    name = f'{e["title"]} – {e["sub"].replace("featuring ", "")}'
+    facts = "".join(f'<div class="fact"><span class="fi">{IC[i]}</span><div><small>{k}</small><b>{escape(v)}</b></div></div>' for i, k, v in e["facts"])
+    facts += (f'<div class="fact wide"><span class="fi">{IC["pin"]}</span><div><small>Venue</small><b>{escape(VENUE)}</b><span>{escape(ADDRESS)}</span></div></div>')
+    body = "".join(f"<p>{escape(p)}</p>" for p in e["body"])
+    others = "".join(event_card(o) for o in EVENTS if o is not e)
+    ld = json.dumps({"@context": "https://schema.org", "@type": "Event", "name": name, "startDate": f'{e["date"]}T{e["start"]}:00-06:00',
+                     "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "image": f'images/{e["img"]}.webp',
+                     "description": e["tagline"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                     "location": {"@type": "Place", "name": "KLEO Restaurant & Pool Garden", "address": ADDRESS}}, ensure_ascii=False).replace("</", "<\\/")
+    return head(f"{name} | Events", e["tagline"], "subpage event-body") + header("Events") + f"""
+<section class="ev-hero" style="--bg:url(../images/{e["img"]}.webp)">
+  <div class="evh-bg"></div>
+  <div class="wrap evh-in">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="events.html">Events</a><span>/</span><b>{escape(e["title"])}</b></nav>
+    <span class="ec-tag solid">{e["tag"]}</span>
+    <h1>{escape(e["title"])}<em>{escape(e["sub"])}</em></h1>
+    <div class="evh-meta"><span>{IC['cal']}{fmt_date(e["date"], True)}</span><span>{IC['clock']}{e["time_label"]}</span><span>{IC['ticket']}Entry Free</span></div>
+  </div>
+</section>
+<main class="event-page" data-date="{e["date"]}">
+<section class="sec light">
+  <div class="wrap ev-layout">
+    <div class="ev-main">
+      <div class="ev-poster"><img src="images/{e["img"]}.webp" alt="{escape(e["alt"])}" width="1400" height="788" decoding="async" fetchpriority="high"></div>
+      <div class="ev-past-note" hidden>This event has ended. See our <a href="events.html">upcoming events</a>.</div>
+      <div class="sec-head"><span class="eyebrow">About the experience</span><h2>{escape(e["tagline"])}</h2><span class="orn"><i></i></span></div>
+      <div class="ev-copy">{body}</div>
+      <div class="facts">{facts}</div>
+      <div class="ev-actions">
+        <a class="btn" href="#event-reserve">Reserve a Table {IC['arrow']}</a>
+        <a class="btn btn-ghost-dark" href="{gcal_link(e)}" target="_blank" rel="noopener">Add to Calendar</a>
+        <a class="btn btn-ghost-dark" href="https://www.google.com/maps/search/?api=1&query={quote(ADDRESS)}" target="_blank" rel="noopener">Directions</a>
+      </div>
+    </div>
+    <aside class="ev-side" id="event-reserve">
+      <div class="rcard">
+        <span class="eyebrow">Reserve</span>
+        <h3>Book Your Table</h3>
+        <p class="r-note">{fmt_date(e["date"], True)} · {e["time_label"]}<br>Choose the time you plan to arrive.</p>
+        {res_form("evForm", e)}
+      </div>
+    </aside>
+  </div>
+</section>
+<section class="sec dark events-sec more-events">
+  <div class="wrap">{section_head("More Events", "Don’t <em>miss</em>", light=True)}
+    <div class="ev-grid">{others}</div>
+  </div>
+</section>
+</main>
+<script type="application/ld+json">{ld}</script>
+""" + footer()
+
+
 def write(name, html):
     with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
         f.write(html)
@@ -434,3 +584,6 @@ if __name__ == "__main__":
     write("drinks.html", menu_pages("drinks"))
     write("gallery.html", gallery_page())
     write("contact.html", contact_page())
+    write("events.html", events_page())
+    for _e in EVENTS:
+        write(f"event-{_e['slug']}.html", event_page(_e))

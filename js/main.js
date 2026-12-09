@@ -211,4 +211,152 @@ const FORM_ENDPOINT = '';
       btn.classList.remove('loading');
     });
   }
+
+  /* ═════════ date helpers (Central time — Tulsa / Irving) ═════════ */
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const fromIso = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const longDate = d => d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  const shortDate = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  const tzToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+  const to12 = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`;
+
+  /* ═════════ custom date + time pickers ═════════ */
+  const pickers = $$('.picker');
+  const closeAll = except => pickers.forEach(p => {
+    if (p === except) return;
+    $('.pk-pop', p).hidden = true; $('.pk-trigger', p).setAttribute('aria-expanded', 'false');
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.picker')) closeAll(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+  pickers.forEach(p => {
+    const kind = p.dataset.picker, trig = $('.pk-trigger', p), pop = $('.pk-pop', p), val = $('.pk-val', p), hid = $('input[type=hidden]', p);
+    const setVal = (v, label) => {
+      hid.value = v; val.textContent = label; val.classList.remove('ph');
+      p.classList.remove('bad'); $('.err', p).textContent = '';
+    };
+    val.classList.add('ph');
+    const toggle = open => {
+      closeAll(open ? p : null);
+      pop.hidden = !open; trig.setAttribute('aria-expanded', open);
+    };
+
+    if (kind === 'date') {
+      if (p.dataset.locked) {            // event page: date fixed, not editable
+        p.classList.add('locked'); trig.setAttribute('aria-disabled', 'true');
+        trig.addEventListener('click', e => e.preventDefault());
+        setVal(p.dataset.value, longDate(fromIso(p.dataset.value)));
+        return;
+      }
+      const minD = fromIso(tzToday()), maxD = new Date(minD.getFullYear(), minD.getMonth() + 12, minD.getDate());
+      let view = new Date(minD.getFullYear(), minD.getMonth(), 1);
+      const render = () => {
+        const y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+        const title = view.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        let g = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map(d => `<span>${d}</span>`).join('') + '<i></i>'.repeat(first);
+        for (let d = 1; d <= days; d++) {
+          const dt = new Date(y, m, d), id = iso(dt), dis = dt < minD || dt > maxD;
+          g += `<button type="button" data-d="${id}" class="${id === iso(minD) ? 'today ' : ''}${id === hid.value ? 'sel' : ''}"${dis ? ' disabled' : ''}>${d}</button>`;
+        }
+        const prevDis = new Date(y, m, 0) < minD, nextDis = new Date(y, m + 1, 1) > maxD;
+        pop.innerHTML = `<div class="cal-head"><button type="button" class="cal-nav" data-n="-1" aria-label="Previous month"${prevDis ? ' disabled' : ''}>‹</button><b>${title}</b><button type="button" class="cal-nav" data-n="1" aria-label="Next month"${nextDis ? ' disabled' : ''}>›</button></div><div class="cal-grid">${g}</div><div class="cal-foot"><button type="button" data-today>Today</button></div>`;
+      };
+      pop.addEventListener('click', e => {
+        e.stopPropagation();
+        const n = e.target.closest('[data-n]'), d = e.target.closest('[data-d]'), t = e.target.closest('[data-today]');
+        if (n) { view = new Date(view.getFullYear(), view.getMonth() + +n.dataset.n, 1); render(); }
+        else if (d && !d.disabled) { setVal(d.dataset.d, shortDate(fromIso(d.dataset.d))); toggle(false); }
+        else if (t) { setVal(iso(minD), shortDate(minD)); toggle(false); }
+      });
+      trig.addEventListener('click', () => { if (pop.hidden) { if (hid.value) { const s = fromIso(hid.value); view = new Date(s.getFullYear(), s.getMonth(), 1); } render(); } toggle(pop.hidden); });
+    } else {                              // time picker
+      const [a, b] = p.dataset.slots.split('-'), [ah, am] = a.split(':').map(Number), [bh, bm] = b.split(':').map(Number);
+      const slots = []; for (let t = ah * 60 + am; t <= bh * 60 + bm; t += 30) slots.push(to12(Math.floor(t / 60), t % 60));
+      const draw = () => {
+        pop.innerHTML = `<p class="tg-title">Choose a time</p><div class="tg">${slots.map(s => `<button type="button" class="${s === hid.value ? 'sel' : ''}" data-t="${s}">${s}</button>`).join('')}</div>`;
+      };
+      pop.addEventListener('click', e => {
+        e.stopPropagation();
+        const t = e.target.closest('[data-t]'); if (t) { setVal(t.dataset.t, t.dataset.t); toggle(false); }
+      });
+      trig.addEventListener('click', () => { if (pop.hidden) { draw(); setTimeout(() => { const s = $('.sel', pop); if (s) s.scrollIntoView({ block: 'nearest' }); }, 0); } toggle(pop.hidden); });
+      if (p.dataset.default) { const [h, m] = p.dataset.default.split(':').map(Number); setVal(to12(h, m), to12(h, m)); }
+    }
+  });
+
+  /* ═════════ reservation / event form ═════════ */
+  $$('.rform').forEach(form => {
+    const st = $('.form-status', form), btn = $('.rsubmit', form);
+    const stepIn = $('.stepper input', form);
+    $$('.stepper button', form).forEach(b => b.addEventListener('click', () => {
+      stepIn.value = Math.min(20, Math.max(1, (+stepIn.value || 1) + +b.dataset.d));
+    }));
+    const msg = { date: 'Please choose a date.', time: 'Please choose a time.', name: 'Please enter the guest name.', phone: 'Please enter a valid contact number.', email: 'Please enter a valid email address.' };
+    const ok = {
+      date: v => !!v, time: v => !!v, name: v => v.trim().length > 1,
+      phone: v => v.replace(/\D/g, '').length >= 7, email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+    };
+    const field = n => form.elements[n];
+    const check = n => {
+      const el = field(n), rf = el.closest('.rf'), good = ok[n](el.value);
+      rf.classList.toggle('bad', !good); $('.err', rf).textContent = good ? '' : msg[n];
+      return good;
+    };
+    ['name', 'phone', 'email'].forEach(n => {
+      field(n).addEventListener('blur', () => check(n));
+      field(n).addEventListener('input', () => field(n).closest('.rf').classList.contains('bad') && check(n));
+    });
+    form.addEventListener('submit', async e => {
+      e.preventDefault(); st.className = 'form-status'; st.textContent = '';
+      const bad = ['date', 'time', 'name', 'phone', 'email'].filter(n => !check(n));
+      if (bad.length) { const f = field(bad[0]).closest('.rf'); (f.querySelector('button.pk-trigger') || field(bad[0])).focus(); return; }
+      const data = Object.fromEntries(new FormData(form));
+      data.type = form.dataset.kind; if (form.dataset.event) data.event = form.dataset.event;
+      btn.classList.add('loading');
+      try {
+        if (FORM_ENDPOINT) {
+          const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+          if (!r.ok) throw new Error(r.status);
+        } else { await new Promise(r => setTimeout(r, 900)); console.info('Demo mode: set FORM_ENDPOINT in js/main.js to send reservations.', data); }
+        const g = +data.guests;
+        $('.rs-sum', form).textContent = `${form.dataset.event ? form.dataset.event + ' · ' : ''}${longDate(fromIso(data.date))} · ${data.time} · ${g} ${g === 1 ? 'guest' : 'guests'}`;
+        form.classList.add('done'); $('.rsuccess', form).hidden = false;
+        form.closest('.rcard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } catch (err) {
+        st.textContent = 'Sorry, something went wrong. Please call us at (918) 622-4000 Ext. 7143.'; st.classList.add('bad');
+      }
+      btn.classList.remove('loading');
+    });
+  });
+
+  /* ═════════ events: Present / Upcoming / Past ═════════ */
+  const today = tzToday();
+  const statusOf = c => c.dataset.date === today ? 'present' : c.dataset.date > today ? 'upcoming' : 'past';
+  $$('.ecard').forEach(c => c.dataset.status = statusOf(c));
+
+  const home = $('#homeEvents');
+  if (home) {                              // home page: only present + upcoming
+    const live = $$('.ecard', home).filter(c => c.dataset.status !== 'past');
+    $$('.ecard', home).forEach(c => c.classList.toggle('hide', c.dataset.status === 'past'));
+    if (!live.length) $('#events-section').hidden = true;
+  }
+  const grid = $('#eventGrid');
+  if (grid) {
+    const cards = $$('.ecard', grid), tabs = $$('.etab'), empty = $('#evEmpty');
+    ['present', 'upcoming', 'past'].forEach(s => $(`.etab[data-s=${s}] i`).textContent = cards.filter(c => c.dataset.status === s).length);
+    const show = s => {
+      tabs.forEach(t => t.classList.toggle('on', t.dataset.s === s));
+      let n = 0;
+      cards.forEach(c => {
+        const on = c.dataset.status === s; c.classList.toggle('hide', !on); c.classList.remove('show');
+        if (on) { void c.offsetWidth; c.style.animationDelay = (n++ * 100) + 'ms'; c.classList.add('show'); }
+      });
+      empty.hidden = n > 0;
+    };
+    tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.s)));
+    show(cards.some(c => c.dataset.status === 'present') ? 'present' : cards.some(c => c.dataset.status === 'upcoming') ? 'upcoming' : 'past');
+  }
+  const evp = $('.event-page');
+  if (evp && evp.dataset.date < today) { evp.classList.add('is-past'); $('.ev-past-note', evp).hidden = false; }
 })();
