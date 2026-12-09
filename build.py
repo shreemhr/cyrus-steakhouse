@@ -606,6 +606,14 @@ ROOMS = [
     ("Atrium Terrace", 450, [30, 0, 0, 50, 0, 60, 0]),
 ]
 LAYOUTS = ["Banquet", "Conference", "Square", "Reception", "School Room", "Theatre", "U-Shape"]
+HOST = [
+    ("Host an event", "Book or request a proposal online to start planning your event.", "cal"),
+    ("Book a meeting space", "Find and book a meeting space for your attendees.", "pin"),
+    ("Stay together", "Reserve a room block in the hotel and pay later. One booking for your whole group.", "check"),
+    ("Create an attendee website", "Build a custom page to share with your group.", "list"),
+]
+
+
 def sq(n, tag="b"):
     return f'<{tag} class="sq" data-sqft="{n}">{n:,}</{tag}>'
 
@@ -616,6 +624,9 @@ def banquet_page():
     st = "".join(
         f'<div class="bq-stat reveal"><b><span class="count" data-to="{v}"{f" data-sqft={sf}" if sf else ""}>0</span></b>'
         f'{"<i class=u>sq. ft.</i>" if sf else ""}<span>{lbl}</span></div>' for v, _, lbl, sf in stats)
+    host = "".join(
+        f'<div class="host-card reveal"><span class="hc-n">0{n}</span><span class="hc-i">{IC[ic]}</span><h3>{t}</h3><p>{d}</p></div>'
+        for n, (t, d, ic) in enumerate(HOST, 1))
     mx = 400
     rows = ""
     for nm, sf, vals in ROOMS:
@@ -655,6 +666,17 @@ def banquet_page():
     <p class="cap-note reveal">Chart displays number of guests per room layout.</p>
     <div class="unit-toggle dark reveal" role="group" aria-label="Units"><button type="button" class="on" data-u="ft">sq. ft.</button><button type="button" data-u="m">sq. m.</button></div>
     <div class="cap-wrap reveal"><table class="cap"><thead><tr><th>Event Room</th>{ths}</tr></thead><tbody>{rows}</tbody></table></div>
+  </div>
+</section>
+
+<section class="sec light">
+  <div class="wrap">{section_head("Host an event", "Start <em>planning</em> today")}
+    <div class="host-grid">{host}</div>
+    <div class="honors reveal">
+      <div><span class="eyebrow">Hilton Honors</span><h3>Earn double Points when you host with Hilton</h3>
+      <p>Hilton Honors Members earn double Points on meetings and events. Use your Points for future stays, travel experiences, and more.</p>
+      <small>Subject to Terms and Conditions. Available at participating hotels worldwide.</small></div>
+    </div>
   </div>
 </section>
 
