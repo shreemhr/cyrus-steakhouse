@@ -673,8 +673,8 @@ def banquet_page():
   <div class="wrap">{section_head("Host an event", "Start <em>planning</em> today")}
     <div class="host-grid">{host}</div>
     <div class="honors reveal">
-      <div><span class="eyebrow">Hilton Honors</span><h3>Earn double Points when you host with Hilton</h3>
-      <p>Hilton Honors Members earn double Points on meetings and events. Use your Points for future stays, travel experiences, and more.</p>
+      <div><span class="eyebrow">Cyrus Honors</span><h3>Earn double Points when you host with Cyrus</h3>
+      <p>Cyrus Honors Members earn double Points on meetings and events. Use your Points for future stays, travel experiences, and more.</p>
       <small>Subject to Terms and Conditions. Available at participating hotels worldwide.</small></div>
     </div>
   </div>
