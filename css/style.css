@@ -908,3 +908,8 @@ fieldset .field{margin-bottom:0}
 .menu a{white-space:nowrap}
 @media(min-width:1021px) and (max-width:1240px){.menu a:not(.btn){padding:10px 9px;letter-spacing:.08em;font-size:12.5px}.menu a:not(.btn)::after{left:9px;right:9px}.menu-cta .btn{padding-inline:16px}}
 .u{font-style:normal}
+.bq-cta-sec{background-color:var(--dark);text-align:center;padding:90px 0}
+.bq-cta-sec .bq-cta{margin:0 auto;max-width:760px}
+.bq-cta-sec h3{color:#fff}
+.bq-cta-sec p{color:rgba(255,255,255,.8)}
+.bg5,.bg6{grid-column:span 2}@media(max-width:980px){.bg5,.bg6{grid-column:auto}}
