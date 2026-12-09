@@ -225,12 +225,17 @@ def home():
       <p class="reveal">An exceptional meal includes your favorite libation, and we offer a variety of classic cocktails made with premium spirits, a large selection of craft and local beers, as well as a variety of unique, interesting wines.</p>
     </div>
   </div>
-  <div class="wrap visit reveal">
-    <div class="vcol"><span class="vico">{IC['phone']}</span><small>Call Us</small><h4>Phone</h4><a class="vbig" href="{TEL_EXT}">{PHONE_EXT}</a><a class="text-link" href="{TEL_EXT}">Call now {IC['arrow']}</a></div>
-    <div class="vcol"><span class="vico">{IC['pin']}</span><small>Find Us</small><h4>Location</h4><p class="vbig">{ADDR1}<br>{ADDR2}</p><a class="text-link" href="{DIRECTIONS}" target="_blank" rel="noopener">Get directions {IC['arrow']}</a></div>
-    <div class="vcol"><span class="vico">{IC['clock']}</span><small>Visit Us</small><h4>Hours</h4>
-      <ul class="vhours"><li><span>Restaurant</span><i></i><b>5p–10p</b></li><li><span>Room Service</span><i></i><b>5p–11p</b></li><li><span>Bar</span><i></i><b>5p–11p</b></li></ul>
-      <p class="open-now" id="openNow" hidden></p></div>
+  <div class="wrap vst reveal">
+    <div class="vst-photo">
+      <img src="images/bar.webp" alt="The bar at Cyrus Steakhouse" loading="lazy">
+      <div class="vst-over"><small>Plan Your Visit</small><h3>Come Hungry,<br><em>Leave Happy</em></h3><p class="open-now" id="openNow" hidden></p></div>
+    </div>
+    <div class="vst-list">
+      <div class="v-row"><span class="v-ico">{IC['phone']}</span><div class="v-txt"><small>Call Us</small><a href="{TEL_EXT}">{PHONE_EXT}</a></div><a class="v-btn" href="{TEL_EXT}" aria-label="Call now">{IC['arrow']}</a></div>
+      <div class="v-row"><span class="v-ico">{IC['pin']}</span><div class="v-txt"><small>Find Us</small><address>{ADDR1}<br>{ADDR2}</address></div><a class="v-btn" href="{DIRECTIONS}" target="_blank" rel="noopener" aria-label="Get directions">{IC['arrow']}</a></div>
+      <div class="v-row v-hours"><span class="v-ico">{IC['clock']}</span><div class="v-txt"><small>Hours · Daily</small>
+        <div class="hrs"><div><b>5p–10p</b><span>Restaurant</span></div><div><b>5p–11p</b><span>Room Service</span></div><div><b>5p–11p</b><span>Bar</span></div></div></div></div>
+    </div>
   </div>
 </section>
 
