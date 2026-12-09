@@ -59,6 +59,14 @@ const FORM_ENDPOINT = '';
   }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal,.reveal-img').forEach(el => io.observe(el));
 
+  /* FAQ accordion (one open at a time) */
+  $$('.faq-q').forEach(q => q.addEventListener('click', () => {
+    const open = q.getAttribute('aria-expanded') === 'true';
+    $$('.faq-q').forEach(x => x.setAttribute('aria-expanded', 'false'));
+    q.setAttribute('aria-expanded', String(!open));
+  }));
+  const fq = $('.faq-q'); if (fq) fq.setAttribute('aria-expanded', 'true');
+
   /* open-now badge (Tulsa time) */
   const on = $('#openNow');
   if (on) {

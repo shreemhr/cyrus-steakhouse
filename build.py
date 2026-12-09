@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Static site generator for Cyrus Steakhouse & Bar. Run: python3 build.py"""
 import os
+import json
 from html import escape
 from menu_data import FOOD, DRINKS, NOTE
 from icons import svg as icon_svg
@@ -62,6 +63,21 @@ GALLERY = [  # file, alt, category, w, h
     ("private-mural", "Long private dining table beside the mural wall", "interiors", 500, 333),
     ("rock-shrimp", "Crispy rock shrimp with cherry pepper aioli", "food", 750, 500),
     ("meat-cheese-board", "Meat and cheese board with olives and pickles", "food", 500, 333),
+]
+
+FAQS = [
+    ("What are your hours?",
+     "Our restaurant is open daily from 5p–10p. Room service is available 5p–11p, and the bar is open 5p–11p."),
+    ("Do I need a reservation?",
+     "Reservations are required for parties of 6 or more. For smaller groups they are recommended. Book online with OpenTable, or call (918) 622-4000 Ext. 7143 from 5p–10p daily."),
+    ("Where are you located?",
+     "We are at 3332 South 79th East Avenue, Tulsa, OK, 74145. Tap “Get directions” in the Visit section for a map."),
+    ("Can you accommodate dietary preferences or food allergies?",
+     "Yes. Please let us know of any dietary preferences or food allergies when you order, and ask your server for vegetarian options."),
+    ("How can I prepare my steak?",
+     "Choose from 9 preparation additions: Oscar, Shrimp, Lobster, Bleu Cheese Crust, Garlic Horseradish Crust, Bacon Peppercorn Crust, Bearnaise, Chimichurri and Truffle Butter."),
+    ("What is on the drinks menu?",
+     "Classic cocktails made with premium spirits, a large selection of craft and local beers on draft and in bottles, and a variety of unique wines by the glass and bottle."),
 ]
 
 IC = {  # inline icons
@@ -183,6 +199,13 @@ def home():
         f'<figcaption><small>{c}</small><b>{escape(t)}</b><span>{escape(s)}</span></figcaption></figure>'
         for i, (f, t, s, c) in enumerate(SLIDES))
 
+    faq_html = "".join(
+        f'<div class="faq-item reveal" data-delay="{k*70}"><button class="faq-q" aria-expanded="false" aria-controls="fa{k}" id="fq{k}"><span>{escape(q)}</span><i></i></button>'
+        f'<div class="faq-a" id="fa{k}" role="region" aria-labelledby="fq{k}"><div><p>{escape(a)}</p></div></div></div>'
+        for k, (q, a) in enumerate(FAQS))
+    faq_ld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS]}, ensure_ascii=False).replace("</", "<\\/")
+
     gal = [("hangar-steak", "Aged &amp; grilled", "g-a"), ("bar", "The bar", "g-b"), ("rock-shrimp", "Crispy rock shrimp", "g-c"),
            ("ribeye", "Ribeye", "g-d"), ("lounge-fireplace", "The lounge", "g-e"), ("dining-mural", "Dining room", "g-f")]
     gal_html = "".join(
@@ -273,6 +296,19 @@ def home():
     </div>
   </div>
 </section>
+<!-- FAQ -->
+<section class="sec light faq-sec" id="faq-section">
+  <div class="wrap faq">
+    <div class="faq-intro">
+      <div class="sec-head reveal"><span class="eyebrow">FAQ</span><h2>Good to <em>know</em></h2><span class="orn"><i></i></span></div>
+      <p class="reveal">Quick answers to the things guests ask us most. Can’t find what you need? We’re happy to help.</p>
+      <div class="faq-help reveal"><span>Still have questions?</span><a class="btn btn-dark btn-sm" href="contact.html">Contact Us</a><a class="text-link" href="{TEL_EXT}">{PHONE_EXT}</a></div>
+    </div>
+    <div class="faq-list">{faq_html}</div>
+  </div>
+</section>
+<script type="application/ld+json">{faq_ld}</script>
+
 </main>
 """ + footer()
 
