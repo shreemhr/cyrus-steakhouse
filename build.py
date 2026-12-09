@@ -4,7 +4,7 @@ import os
 import json
 from html import escape
 from menu_data import FOOD, DRINKS, NOTE
-from events_data import EVENTS, VENUE, ADDRESS
+from events_data import EVENTS, VENUE, ADDRESS, VENUE_NAME, VENUE_PHONE, VENUE_TEL
 from icons import svg as icon_svg
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -23,7 +23,7 @@ MAP = ("https://www.google.com/maps?sll=36.114981,-95.892804&q=3332+South+79th+E
        "Tulsa,+OK,+74145,+United+States&z=15&output=embed")
 
 NAV = [("Home", "index.html#home-section"), ("Restaurant", "index.html#restaurant-section"),
-       ("Menu", "food.html"), ("Events", "events.html"),
+       ("Menu", "food.html"), ("Events", "events.html"), ("Banquets", "banquets.html"),
        ("Reservations", "index.html#reservations-section"), ("Gallery", "gallery.html"),
        ("Contact Us", "contact.html")]
 
@@ -140,7 +140,7 @@ def footer():
       <p>Locally Sourced × Crafted with Love</p></div>
     <div><h4>Visit</h4><address>Cyrus Steakhouse &amp; Bar<br>{ADDR1}<br>{ADDR2}<br>United States<br><a href="{TEL_EXT}">{PHONE_EXT}</a></address>
       <a class="text-link" href="{DIRECTIONS}" target="_blank" rel="noopener">Get Directions {IC['arrow']}</a></div>
-    <div><h4>Explore</h4><ul class="foot-links"><li><a href="food.html">Food Menu</a></li><li><a href="drinks.html">Drinks Menu</a></li><li><a href="events.html">Events</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="{RES}">Reservations</a></li></ul></div>
+    <div><h4>Explore</h4><ul class="foot-links"><li><a href="food.html">Food Menu</a></li><li><a href="drinks.html">Drinks Menu</a></li><li><a href="events.html">Events</a></li><li><a href="banquets.html">Banquets</a></li><li><a href="gallery.html">Gallery</a></li><li><a href="contact.html">Contact Us</a></li><li><a href="{RES}">Reservations</a></li></ul></div>
     <div><h4>Hours</h4><ul class="foot-hours"><li><span>Restaurant</span>5p–10p</li><li><span>Room Service</span>5p–11p</li><li><span>Bar</span>5p–11p</li></ul>
       <div class="social"><a href="{FACEBOOK}" target="_blank" rel="noopener" aria-label="Facebook">{IC['fb']}</a><a href="{TWITTER}" target="_blank" rel="noopener" aria-label="Twitter / X">{IC['x']}</a></div></div>
   </div>
@@ -517,39 +517,56 @@ def gcal_link(e):
 
 
 def event_page(e):
-    d = fmt_date(e["date"])
     name = f'{e["title"]} – {e["sub"].replace("featuring ", "")}'
-    facts = "".join(f'<div class="fact"><span class="fi">{IC[i]}</span><div><small>{k}</small><b>{escape(v)}</b></div></div>' for i, k, v in e["facts"])
-    facts += (f'<div class="fact wide"><span class="fi">{IC["pin"]}</span><div><small>Venue</small><b>{escape(VENUE)}</b><span>{escape(ADDRESS)}</span></div></div>')
+    short = [(ic, k, v) for ic, k, v in e["facts"] if len(v) <= 40]
+    long_ = [(ic, k, v) for ic, k, v in e["facts"] if len(v) > 40]
+    strip = [("cal", "Date", fmt_date(e["date"], True)), ("clock", "Time", e["time_label"])] + short + [("ticket", "Entry", "Free"), ("pin", "Venue", VENUE_NAME)]
+    tix = "".join(f'<div class="tk"><span class="tk-i">{IC[i]}</span><small>{k}</small><b>{escape(v)}</b></div>' for i, k, v in strip)
+    bill = "".join(f'<div class="bill-i"><span class="fi">{IC[i]}</span><div><small>{k}</small><p>{escape(v)}</p></div></div>' for i, k, v in long_)
+    bill = f'<div class="bill">{bill}</div>' if bill else ""
     body = "".join(f"<p>{escape(p)}</p>" for p in e["body"])
     others = "".join(event_card(o) for o in EVENTS if o is not e)
+    gm = f"https://www.google.com/maps/search/?api=1&query={quote(ADDRESS)}"
     ld = json.dumps({"@context": "https://schema.org", "@type": "Event", "name": name, "startDate": f'{e["date"]}T{e["start"]}:00-06:00',
                      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode", "image": f'images/{e["img"]}.webp',
                      "description": e["tagline"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
-                     "location": {"@type": "Place", "name": "KLEO Restaurant & Pool Garden", "address": ADDRESS}}, ensure_ascii=False).replace("</", "<\\/")
+                     "location": {"@type": "Place", "name": VENUE_NAME, "address": ADDRESS, "telephone": VENUE_PHONE}}, ensure_ascii=False).replace("</", "<\\/")
     return head(f"{name} | Events", e["tagline"], "subpage event-body") + header("Events") + f"""
-<section class="ev-hero" style="--bg:url(../images/{e["img"]}.webp)">
+<section class="ev2-hero" style="--bg:url(../images/{e["img"]}.webp)">
   <div class="evh-bg"></div>
-  <div class="wrap evh-in">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="events.html">Events</a><span>/</span><b>{escape(e["title"])}</b></nav>
-    <span class="ec-tag solid">{e["tag"]}</span>
-    <h1>{escape(e["title"])}<em>{escape(e["sub"])}</em></h1>
-    <div class="evh-meta"><span>{IC['cal']}{fmt_date(e["date"], True)}</span><span>{IC['clock']}{e["time_label"]}</span><span>{IC['ticket']}Entry Free</span></div>
+  <div class="wrap ev2-in">
+    <div class="ev2-text">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><a href="events.html">Events</a><span>/</span><b>{escape(e["title"])}</b></nav>
+      <span class="ec-tag solid">{e["tag"]}</span>
+      <h1>{escape(e["title"])}<em>{escape(e["sub"])}</em></h1>
+      <p class="ev2-tag">{escape(e["tagline"])}</p>
+      <div class="ev-actions">
+        <a class="btn" href="#event-reserve">Reserve a Table {IC['arrow']}</a>
+        <a class="btn btn-ghost" href="{gcal_link(e)}" target="_blank" rel="noopener">Add to Calendar</a>
+      </div>
+    </div>
+    <div class="ev2-poster"><img src="images/{e["img"]}.webp" alt="{escape(e["alt"])}" width="1400" height="788" decoding="async" fetchpriority="high"></div>
   </div>
 </section>
 <main class="event-page" data-date="{e["date"]}">
-<section class="sec light">
+<div class="wrap"><div class="ticket" role="list">{tix}</div></div>
+<section class="sec light ev2-sec">
   <div class="wrap ev-layout">
     <div class="ev-main">
-      <div class="ev-poster"><img src="images/{e["img"]}.webp" alt="{escape(e["alt"])}" width="1400" height="788" decoding="async" fetchpriority="high"></div>
       <div class="ev-past-note" hidden>This event has ended. See our <a href="events.html">upcoming events</a>.</div>
-      <div class="sec-head"><span class="eyebrow">About the experience</span><h2>{escape(e["tagline"])}</h2><span class="orn"><i></i></span></div>
+      <div class="sec-head reveal"><span class="eyebrow">About the experience</span><h2>{escape(e["tagline"])}</h2><span class="orn"><i></i></span></div>
       <div class="ev-copy">{body}</div>
-      <div class="facts">{facts}</div>
-      <div class="ev-actions">
-        <a class="btn" href="#event-reserve">Reserve a Table {IC['arrow']}</a>
-        <a class="btn btn-ghost-dark" href="{gcal_link(e)}" target="_blank" rel="noopener">Add to Calendar</a>
-        <a class="btn btn-ghost-dark" href="https://www.google.com/maps/search/?api=1&query={quote(ADDRESS)}" target="_blank" rel="noopener">Directions</a>
+      {bill}
+      <div class="venue-card">
+        <div class="vc-text">
+          <span class="eyebrow">The Venue</span>
+          <h3>{escape(VENUE_NAME)}</h3>
+          <p>Inside Hotel Indigo Irving Las Colinas</p>
+          <address>{IC['pin']}<span>{escape(ADDRESS)}</span></address>
+          <a class="vc-phone" href="{VENUE_TEL}">{IC['phone']}<span>{VENUE_PHONE}</span></a>
+          <div class="ev-actions"><a class="btn btn-sm" href="{gm}" target="_blank" rel="noopener">Get Directions {IC['arrow']}</a><a class="btn btn-sm btn-ghost" href="{VENUE_TEL}">Call Venue</a></div>
+        </div>
+        <iframe title="Map to {escape(VENUE_NAME)}" src="https://www.google.com/maps?q={quote(ADDRESS)}&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
     <aside class="ev-side" id="event-reserve">
@@ -572,6 +589,107 @@ def event_page(e):
 """ + footer()
 
 
+# ───────────────────────── BANQUETS ─────────────────────────
+ROOMS = [
+    ("Embassy Ballroom", 3330, [250, 0, 0, 400, 220, 350, 0]),
+    ("Embassy Ballroom – Ambassador", 1290, [100, 30, 40, 150, 75, 150, 40]),
+    ("Embassy Ballroom – Diplomat", 1020, [64, 20, 40, 125, 64, 100, 25]),
+    ("Embassy Ballroom – Premier", 1020, [64, 20, 40, 125, 64, 100, 25]),
+    ("The Consulate", 720, [32, 15, 0, 75, 25, 75, 0]),
+    ("Upper Cyrus", 594, [20, 20, 20, 45, 25, 30, 20]),
+    ("Atrium Terrace", 450, [30, 0, 0, 50, 0, 60, 0]),
+]
+LAYOUTS = ["Banquet", "Conference", "Square", "Reception", "School Room", "Theatre", "U-Shape"]
+HOST = [
+    ("Host an event", "Book or request a proposal online to start planning your event.", "Plan an event",
+     "https://groups.hilton.com/guest-events?tenant_config_id=51e0cf8d-e6c4-4727-8f54-42cde32e48e9&hotel_code=TULES", "cal"),
+    ("Book a meeting space", "Find and book a meeting space for your attendees.", "Find a meeting space",
+     "https://www.hilton.com/en/group-search/?query=TULESES&brandCode=ES&numRooms=0&attendee_count=10", "pin"),
+    ("Stay together", "Reserve a room block in the hotel and pay later. One booking for your whole group.", "Reserve a room block",
+     "https://www.hilton.com/en/group-search/?query=TULESES&brandCode=ES&numRooms=10", "check"),
+    ("Create an attendee website", "Build a custom page to share with your group.", "Create your website",
+     "https://www.hilton.com/en/events/attendee-website/", "list"),
+]
+
+
+def sq(n, tag="b"):
+    return f'<{tag} class="sq" data-sqft="{n}">{n:,}</{tag}>'
+
+
+def banquet_page():
+    stats = [("4", "", "Meeting rooms", None), ("248", "", "Guest rooms", None),
+             ("3330", "", "Largest room setup", 3330), ("4050", "", "Total event space", 4050)]
+    st = "".join(
+        f'<div class="bq-stat reveal"><b><span class="count" data-to="{v}"{f" data-sqft={sf}" if sf else ""}>0</span></b>'
+        f'{"<i class=u>sq. ft.</i>" if sf else ""}<span>{lbl}</span></div>' for v, _, lbl, sf in stats)
+    host = "".join(
+        f'<a class="host-card reveal" href="{u}" target="_blank" rel="noopener"><span class="hc-n">0{n}</span><span class="hc-i">{IC[ic]}</span>'
+        f'<h3>{t}</h3><p>{d}</p><span class="hc-l">{l} {IC["arrow"]}</span></a>'
+        for n, (t, d, l, u, ic) in enumerate(HOST, 1))
+    mx = 400
+    rows = ""
+    for nm, sf, vals in ROOMS:
+        cells = "".join(
+            f'<td class="{"z" if v == 0 else ""}" style="--v:{v / mx:.2f}" data-label="{LAYOUTS[k]}">{v if v else "—"}</td>' for k, v in enumerate(vals))
+        rows += f'<tr><th scope="row"><b>{escape(nm)}</b><small><span class="sq" data-sqft="{sf}">{sf:,}</span> <i class="u">sq. ft.</i></small></th>{cells}</tr>'
+    ths = "".join(f"<th>{l}</th>" for l in LAYOUTS)
+    gal = "".join(f'<figure class="bg bg{i}"><img src="images/{f}.webp" alt="{a}" decoding="async"></figure>' for i, (f, a) in enumerate([
+        ("private-dining", "Private dining room"), ("dining-windows", "Dining room with windows"), ("private-mural", "Private room mural"),
+        ("booths", "Leather booths"), ("lounge-fireplace", "Lounge fireplace"), ("dining-fireplace", "Dining room fireplace")], 1))
+    return head("Banquets & Events | Cyrus Steakhouse & Bar, Tulsa",
+                "6,000 sq. ft. of meeting and event space with two ballrooms, on-site catering, A/V and WiFi. Plan your banquet, meeting or celebration.",
+                "subpage") + header("Banquets") + page_hero("Banquets", "Meetings &amp; <em>Events</em>", "private-dining",
+                "Ballrooms, catering and every detail handled") + f"""
+<main class="banquet">
+<section class="sec light bq-intro">
+  <div class="wrap bq-grid">
+    <div class="bq-copy">
+      <div class="sec-head reveal"><span class="eyebrow">Meetings and events</span><h2>Space for every <em>occasion</em></h2><span class="orn"><i></i></span></div>
+      <p class="reveal">We have <b>{sq(6000, "span")} <i class="u">sq. ft.</i></b> of meeting and event space, including two ballrooms. Make the most of on-site catering, A/V, and WiFi. Our event staff can help you plan every detail.</p>
+      <ul class="bq-tags reveal"><li>On-site catering</li><li>A/V</li><li>WiFi</li><li>Two ballrooms</li></ul>
+      <div class="unit-toggle reveal" role="group" aria-label="Units"><button type="button" class="on" data-u="ft">sq. ft.</button><button type="button" data-u="m">sq. m.</button></div>
+      <a class="btn" href="contact.html">Plan Your Event {IC['arrow']}</a>
+    </div>
+    <div class="bq-pics reveal">
+      <img class="p1" src="images/private-dining.webp" alt="Private dining room set for an event" width="900" height="600" decoding="async">
+      <img class="p2" src="images/dining-windows.webp" alt="Dining room with large windows" width="900" height="600" decoding="async">
+    </div>
+  </div>
+</section>
+
+<section class="bq-stats pattern-plate"><div class="wrap bq-stat-row">{st}</div></section>
+
+<section class="sec light">
+  <div class="wrap">{section_head("Host an event", "Start <em>planning</em> today")}
+    <div class="host-grid">{host}</div>
+    <div class="honors reveal">
+      <div><span class="eyebrow">Hilton Honors</span><h3>Earn double Points when you host with Hilton</h3>
+      <p>Hilton Honors Members earn double Points on meetings and events. Use your Points for future stays, travel experiences, and more.</p>
+      <small>Subject to Terms and Conditions. Available at <a href="https://www.hilton.com/en/events/hilton-honors-group-event-bonus/non-participating-hotels/" target="_blank" rel="noopener">participating hotels</a> worldwide.</small></div>
+      <a class="btn btn-dark" href="https://www.hilton.com/en/events/hilton-honors-event-planner-program/" target="_blank" rel="noopener">Learn more {IC['arrow']}</a>
+    </div>
+  </div>
+</section>
+
+<section class="sec dark cap-sec">
+  <div class="wrap">{section_head("Capacity chart", "Room <em>layouts</em>", light=True)}
+    <p class="cap-note reveal">Chart displays number of guests per room layout.</p>
+    <div class="unit-toggle dark reveal" role="group" aria-label="Units"><button type="button" class="on" data-u="ft">sq. ft.</button><button type="button" data-u="m">sq. m.</button></div>
+    <div class="cap-wrap reveal"><table class="cap"><thead><tr><th>Event Room</th>{ths}</tr></thead><tbody>{rows}</tbody></table></div>
+  </div>
+</section>
+
+<section class="sec light">
+  <div class="wrap">{section_head("Our spaces", "A look <em>inside</em>")}
+    <div class="bq-gal">{gal}</div>
+    <div class="bq-cta reveal"><h3>Let’s plan something memorable</h3><p>Weddings, rehearsal dinners, corporate meetings and celebrations — tell us about your event.</p>
+      <div class="ev-actions"><a class="btn" href="contact.html">Send an Inquiry {IC['arrow']}</a><a class="btn btn-ghost-dark" href="{TEL_EXT}">Call {PHONE_EXT}</a></div></div>
+  </div>
+</section>
+</main>
+""" + footer()
+
+
 def write(name, html):
     with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
         f.write(html)
@@ -585,5 +703,6 @@ if __name__ == "__main__":
     write("gallery.html", gallery_page())
     write("contact.html", contact_page())
     write("events.html", events_page())
+    write("banquets.html", banquet_page())
     for _e in EVENTS:
         write(f"event-{_e['slug']}.html", event_page(_e))

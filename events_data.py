@@ -1,6 +1,9 @@
 # Events for the website. Add / edit events here, then run: python3 build.py
 # date = ISO (YYYY-MM-DD). start/end = 24h "HH:MM". Past/Present/Upcoming tabs are worked out automatically from the date.
 
+VENUE_NAME = "KLEO Restaurant & Pool Garden"
+VENUE_PHONE = "(469) 565-3179"
+VENUE_TEL = "tel:+14695653179"
 VENUE = "KLEO Restaurant & Pool Garden, inside Hotel Indigo Irving Las Colinas"
 ADDRESS = "455 E John W Carpenter Fwy, Irving, TX 75063"
 
@@ -16,8 +19,7 @@ EVENTS = [
         "img": "event-quentin-moore",
         "alt": "Tuesday Music Night poster featuring Quentin Moore",
         "tagline": "Live music and dinner the week of the holidays.",
-        "facts": [("cal", "Date", "Tuesday, December 22, 2026"), ("clock", "Time", "6:00 PM to 9:00 PM"),
-                  ("note", "Performing", "Quentin Moore, guitar and vocals"), ("ticket", "Entry", "Free")],
+        "facts": [("note", "Performing", "Quentin Moore, guitar and vocals")],
         "body": ["Tuesday Music Night is our weekly live music series at KLEO. The full dinner and bar menu is available throughout the evening, and entry is free. Tables fill early, so reservations are recommended."],
     },
     {
@@ -31,9 +33,7 @@ EVENTS = [
         "img": "event-countdown-midnight",
         "alt": "Countdown to Midnight New Year’s Trivia poster",
         "tagline": "The last trivia night of the year, and a fitting way to see it out.",
-        "facts": [("cal", "Date", "Wednesday, December 30, 2026"), ("clock", "Time", "6:00 PM"),
-                  ("note", "Theme", "New Year customs worldwide, the year in pop culture, and the music that still fills a room"),
-                  ("list", "Format", "Play as a team or join one when you arrive"), ("ticket", "Entry", "Free")],
+        "facts": [("note", "Theme", "New Year customs worldwide, the year in pop culture, and the music that still fills a room"), ("list", "Format", "Play as a team or join one when you arrive")],
         "body": ["Our Wednesday trivia series closes out the year here. Full dinner and bar menu all evening, and reservations are worth making."],
     },
     {
@@ -47,8 +47,7 @@ EVENTS = [
         "img": "event-joshua-stone",
         "alt": "Tuesday Music Night poster featuring Joshua Stone",
         "tagline": "The last Tuesday of the year, with live music until nine.",
-        "facts": [("cal", "Date", "Tuesday, December 29, 2026"), ("clock", "Time", "6:00 PM to 9:00 PM"),
-                  ("note", "Performing", "Joshua Stone, guitar and vocals"), ("ticket", "Entry", "Free")],
+        "facts": [("note", "Performing", "Joshua Stone, guitar and vocals")],
         "body": ["Tuesday Music Night is our weekly live music series at KLEO. The full dinner and bar menu is available throughout the evening, and entry is free. Tables fill early, so reservations are recommended."],
     },
 ]

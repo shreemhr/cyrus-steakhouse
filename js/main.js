@@ -359,4 +359,20 @@ const FORM_ENDPOINT = '';
   }
   const evp = $('.event-page');
   if (evp && evp.dataset.date < today) { evp.classList.add('is-past'); $('.ev-past-note', evp).hidden = false; }
+
+  /* banquets: count-up + sq ft / sq m toggle */
+  (function(){
+    const counts=$$('.count'); let unit='ft';
+    const fmt=(n)=>Math.round(n).toLocaleString('en-US');
+    const target=(el)=>{const v=+el.dataset.to;return el.hasAttribute('data-sqft')&&unit==='m'?v*0.092903:v};
+    const run=(el)=>{const t=target(el),t0=performance.now(),d=1400;el._done=1;
+      (function f(n){const k=Math.min(1,(n-t0)/d);el.textContent=fmt(t*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0)};
+    if(counts.length){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){run(e.target);io.unobserve(e.target)}}),{threshold:.4});counts.forEach(c=>io.observe(c))}
+    const btns=$$('.unit-toggle button');
+    btns.forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.u;
+      btns.forEach(x=>x.classList.toggle('on',x.dataset.u===unit));
+      $$('.sq').forEach(el=>{const v=+el.dataset.sqft;el.textContent=fmt(unit==='m'?v*0.092903:v)});
+      counts.forEach(c=>{if(c.hasAttribute('data-sqft')&&c._done)c.textContent=fmt(target(c))});
+      $$('.u').forEach(u=>u.textContent=unit==='m'?'sq. m.':'sq. ft.')}));
+  })();
 })();
