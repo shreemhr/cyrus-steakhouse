@@ -302,7 +302,13 @@ def home():
     <div class="faq-intro">
       <div class="sec-head reveal"><span class="eyebrow">FAQ</span><h2>Good to <em>know</em></h2><span class="orn"><i></i></span></div>
       <p class="reveal">Quick answers to the things guests ask us most. Can’t find what you need? We’re happy to help.</p>
-      <div class="faq-help reveal"><span>Still have questions?</span><a class="btn btn-dark btn-sm" href="contact.html">Contact Us</a><a class="text-link" href="{TEL_EXT}">{PHONE_EXT}</a></div>
+      <div class="faq-help reveal">
+        <span class="fh-ico">{IC['phone']}</span>
+        <h4>Still have questions?</h4>
+        <p>Our team is happy to help with reservations, menu questions or special occasions.</p>
+        <a class="btn btn-sm" href="contact.html">Contact Us {IC['arrow']}</a>
+        <a class="fh-call" href="{TEL_EXT}">{PHONE_EXT}</a>
+      </div>
     </div>
     <div class="faq-list">{faq_html}</div>
   </div>
