@@ -21,7 +21,7 @@ MAP = ("https://www.google.com/maps?sll=36.114981,-95.892804&q=3332+South+79th+E
        "Tulsa,+OK,+74145,+United+States&z=15&output=embed")
 
 NAV = [("Home", "index.html#home-section"), ("Restaurant", "index.html#restaurant-section"),
-       ("Menu", "index.html#menu-section"), ("Drinks", "drinks.html"),
+       ("Menu", "food.html"),
        ("Reservations", "index.html#reservations-section"), ("Gallery", "gallery.html"),
        ("Contact Us", "contact.html")]
 
@@ -183,29 +183,11 @@ def home():
         f'<figcaption><small>{c}</small><b>{escape(t)}</b><span>{escape(s)}</span></figcaption></figure>'
         for i, (f, t, s, c) in enumerate(SLIDES))
 
-    tabs = [("firsts", "shrimp"), ("soups-greens", "heirloom"), ("steaks", "hangar-steak"), ("entrees", "farm-chicken")]
-    food = {k: (n, s, l) for k, n, s, l in FOOD}
-    tab_btns, tab_panels, tab_imgs = "", "", ""
-    for i, (k, img) in enumerate(tabs):
-        n, s, l = food[k]
-        on = " is-active" if i == 0 else ""
-        tab_btns += f'<button role="tab" class="tab{on}" data-tab="{k}" aria-selected="{"true" if i == 0 else "false"}">{n}</button>'
-        extra = ""
-        if k == "steaks":
-            _, an, asub, al = [x for x in FOOD if x[0] == "additions"][0]
-            extra = (f'<h4 class="sub-h">Additions <small>Make it yours</small></h4><ul class="chips">'
-                     + "".join(f'<li><b>{p}</b> {escape(nm)}</li>' for p, nm, _ in al) + "</ul>")
-        tab_panels += (f'<div role="tabpanel" class="panel{on}" id="p-{k}"><p class="panel-sub">{s}</p>'
-                       f'<ul class="menu-list">{items(l)}</ul>{extra}</div>')
-        tab_imgs += f'<img class="tab-img{on}" data-for="{k}" src="images/{img}.webp" alt="" loading="lazy">'
-
-    cocktails = DRINKS[0][3]
-    draft = DRINKS[1][3]
-    reds = [x for x in DRINKS if x[0] == "red"][0][3][:5]
-    whites = [x for x in DRINKS if x[0] == "white"][0][3][:5]
-
-    def mini(lst):
-        return "".join(item(i) for i in lst)
+    gal = [("hangar-steak", "Aged &amp; grilled", "g-a"), ("bar", "The bar", "g-b"), ("rock-shrimp", "Crispy rock shrimp", "g-c"),
+           ("ribeye", "Ribeye", "g-d"), ("lounge-fireplace", "The lounge", "g-e"), ("dining-mural", "Dining room", "g-f")]
+    gal_html = "".join(
+        f'<a class="gp {c} reveal-img tilt" href="gallery.html" data-delay="{k*90}"><img src="images/{f}.webp" alt="{t}" loading="lazy">'
+        f'<span class="gp-cap"><b>{t}</b><i>+</i></span></a>' for k, (f, t, c) in enumerate(gal))
 
     return head("Cyrus Steakhouse & Bar | Tulsa, Oklahoma",
                 "Exceptional food and drink, excellent service, casually elegant. Premium aged steaks, craft cocktails and local favorites in Tulsa, OK.",
@@ -213,14 +195,13 @@ def home():
 <main>
 <!-- HERO -->
 <section class="hero" id="home-section">
-  <div class="hero-bg"></div><div class="hero-shade"></div>
+  <div class="hero-slides" aria-hidden="true"><i style="--img:url(../images/hero-dining.webp)"></i><i style="--img:url(../images/bar.webp)"></i><i style="--img:url(../images/hangar-steak.webp)"></i></div><div class="hero-shade"></div>
   <span class="ember e1"></span><span class="ember e2"></span><span class="ember e3"></span><span class="ember e4"></span><span class="ember e5"></span>
   <div class="wrap hero-in">
     <img class="hero-logo" src="images/logo.webp" alt="Cyrus Steakhouse Tulsa" width="260" height="134" fetchpriority="high">
     <p class="hero-kicker"><span></span>Steakhouse &amp; Bar · Tulsa, Oklahoma<span></span></p>
     <h1 class="hero-title"><span class="line"><em>unique</em> culinary</span><span class="line">experience</span></h1>
     <p class="hero-tag">Locally Sourced <b>×</b> Crafted with Love</p>
-    <p class="hero-copy">Exceptional food and drink, excellent service, all in a casually elegant setting. Your culinary adventure awaits — from an intimate dinner for two to a special celebration for a group.</p>
     <div class="hero-btns"><a class="btn" href="{OPENTABLE}" target="_blank" rel="noopener">Reserve a Table</a><a class="btn btn-ghost" href="food.html">View Our Menu</a></div>
   </div>
   <a class="scroll-cue" href="#restaurant-section" aria-label="Scroll down"><span></span></a>
@@ -244,10 +225,12 @@ def home():
       <p class="reveal">An exceptional meal includes your favorite libation, and we offer a variety of classic cocktails made with premium spirits, a large selection of craft and local beers, as well as a variety of unique, interesting wines.</p>
     </div>
   </div>
-  <div class="wrap info-cards">
-    <div class="info reveal"><span class="ico">{IC['phone']}</span><h4>Phone</h4>{PHONES}</div>
-    <div class="info reveal" data-delay="120"><span class="ico">{IC['pin']}</span><h4>Location</h4><p>{ADDR1}, {ADDR2}</p><a class="text-link" href="{DIRECTIONS}" target="_blank" rel="noopener">Directions {IC['arrow']}</a></div>
-    <div class="info reveal" data-delay="240"><span class="ico">{IC['clock']}</span><h4>Hours</h4><ul><li><span>Restaurant</span> 5p–10p</li><li><span>Room Service</span> 5p–11p</li><li><span>Bar</span> 5p–11p</li></ul></div>
+  <div class="wrap visit reveal">
+    <div class="vcol"><span class="vico">{IC['phone']}</span><small>Call Us</small><h4>Phone</h4><a class="vbig" href="{TEL_EXT}">{PHONE_EXT}</a><a class="text-link" href="{TEL_EXT}">Call now {IC['arrow']}</a></div>
+    <div class="vcol"><span class="vico">{IC['pin']}</span><small>Find Us</small><h4>Location</h4><p class="vbig">{ADDR1}<br>{ADDR2}</p><a class="text-link" href="{DIRECTIONS}" target="_blank" rel="noopener">Get directions {IC['arrow']}</a></div>
+    <div class="vcol"><span class="vico">{IC['clock']}</span><small>Visit Us</small><h4>Hours</h4>
+      <ul class="vhours"><li><span>Restaurant</span><i></i><b>5p–10p</b></li><li><span>Room Service</span><i></i><b>5p–11p</b></li><li><span>Bar</span><i></i><b>5p–11p</b></li></ul>
+      <p class="open-now" id="openNow" hidden></p></div>
   </div>
 </section>
 
@@ -264,31 +247,11 @@ def home():
   </div>
 </section>
 
-<!-- MENU -->
-<section class="sec light" id="menu-section">
-  {deco(("steak","right:-40px;top:60px;--r:-10deg"),("fork","left:-10px;bottom:60px;--r:14deg"))}
-  <div class="wrap">{section_head("The Menu", "From the <em>kitchen</em>")}
-    <div class="menu-grid">
-      <div class="menu-media reveal"><div class="mm-frame">{tab_imgs}</div></div>
-      <div class="menu-body">
-        <div class="tabs reveal" role="tablist">{tab_btns}</div>
-        <div class="panels">{tab_panels}</div>
-        <div class="menu-actions reveal"><a class="btn btn-dark" href="food.html">View Food Menu {IC['arrow']}</a><a class="btn btn-ghost-dark" href="drinks.html">Drinks Menu</a></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- DRINKS -->
-<section class="sec dark pattern-plate drinks" id="drinks-section">
-  <div class="drinks-bg" data-speed="0.15" style="--bg:url(../images/bar.webp)"></div>
-  <div class="wrap">{section_head("Drinks", "Raise a <em>glass</em>", light=True)}
-    <div class="drinks-grid">
-      <div class="dcol"><h3 class="col-h">Cocktails</h3><ul class="menu-list dark-list">{mini(cocktails)}</ul></div>
-      <div class="dcol"><h3 class="col-h">Draft</h3><ul class="menu-list dark-list">{mini(draft)}</ul>
-        <h3 class="col-h mt">Wine <small>Glass / Bottle</small></h3><ul class="menu-list dark-list">{mini(whites[:3] + reds[:3])}</ul></div>
-    </div>
-    <div class="center reveal"><a class="btn" href="drinks.html">Full Drinks Menu {IC['arrow']}</a></div>
+<!-- GALLERY -->
+<section class="sec light gal-sec" id="gallery-section">
+  <div class="wrap">{section_head("Gallery", "Moments at <em>Cyrus</em>")}
+    <div class="gal-grid">{gal_html}</div>
+    <div class="center reveal"><a class="btn btn-dark" href="gallery.html">View Gallery {IC['arrow']}</a></div>
   </div>
 </section>
 

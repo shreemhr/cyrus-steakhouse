@@ -59,6 +59,24 @@ const FORM_ENDPOINT = '';
   }), { threshold: .12, rootMargin: '0px 0px -40px 0px' });
   $$('.reveal,.reveal-img').forEach(el => io.observe(el));
 
+  /* open-now badge (Tulsa time) */
+  const on = $('#openNow');
+  if (on) {
+    const h = +new Intl.DateTimeFormat('en-US', { hour: 'numeric', hour12: false, timeZone: 'America/Chicago' }).format(new Date()) % 24;
+    const open = h >= 17 && h < 22, bar = h >= 17 && h < 23;
+    on.hidden = false; on.classList.toggle('on', bar);
+    on.textContent = open ? 'Open now · Kitchen until 10p' : bar ? 'Bar open until 11p' : 'Opens today at 5p';
+  }
+
+  /* 3D tilt on gallery tiles (desktop only) */
+  if (!reduce && matchMedia('(hover:hover)').matches) $$('.tilt').forEach(el => {
+    el.addEventListener('mousemove', e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      el.style.transform = `perspective(900px) rotateY(${x * 7}deg) rotateX(${-y * 7}deg) scale(1.02)`;
+    });
+    el.addEventListener('mouseleave', () => el.style.transform = '');
+  });
+
   /* home menu tabs */
   const tabs = $$('.tab');
   tabs.forEach(t => t.addEventListener('click', () => {
