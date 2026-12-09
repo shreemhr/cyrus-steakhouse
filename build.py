@@ -406,18 +406,24 @@ IC.update({
 })
 
 
-def res_form(fid, event=None):
+def res_form(fid, event=None, banquet=False):
     """Reservation form. event=None → normal reservation. event=dict → date locked to the event, time editable."""
     locked = f' data-locked="1" data-value="{event["date"]}"' if event else ""
-    kind = "event" if event else "reservation"
+    kind = "event" if event else ("banquet" if banquet else "reservation")
     ename = escape(f'{event["title"]} – {event["sub"].replace("featuring ", "")}') if event else ""
-    slots = "17:00-21:00" if event else "17:00-21:30"
+    slots = "17:00-21:00" if event else ("08:00-22:00" if banquet else "17:00-21:30")
+    dlabel = "Event Date" if banquet else "Reservation Date"
+    gattr = ' data-min="10" data-max="500" data-step="10"' if banquet else ""
+    gval = "50" if banquet else "2"
+    mph = "Tell us about your event: type, setup, catering, A/V…" if banquet else "Special occasion, dietary needs, seating preference…"
+    sub = "Send Inquiry" if banquet else ("Reserve for This Event" if event else "Reserve a Table")
+    ok = "We’ll be in touch shortly to plan your event." if banquet else "We’ll confirm your reservation shortly."
     dflt = f' data-default="{event["start"]}"' if event else ""
     hint = '<small class="hint">Date is fixed for this event</small>' if event else ""
     return f"""<form class="rform" id="{fid}" data-kind="{kind}" data-event="{ename}" novalidate>
   <div class="rgrid">
     <div class="rf picker" data-picker="date"{locked}>
-      <label>Reservation Date <b>*</b></label>
+      <label>{dlabel} <b>*</b></label>
       <button type="button" class="pk-trigger" aria-haspopup="dialog" aria-expanded="false">{IC['lock'] if event else IC['cal']}<span class="pk-val" data-ph="Select a date">Select a date</span><i class="pk-caret"></i></button>
       <input type="hidden" name="date"><div class="pk-pop" role="dialog" aria-label="Choose date" hidden></div>{hint}<em class="err"></em>
     </div>
@@ -428,16 +434,16 @@ def res_form(fid, event=None):
     </div>
     <div class="rf">
       <label for="{fid}-g">Number of Guests <b>*</b></label>
-      <div class="stepper"><button type="button" data-d="-1" aria-label="Fewer guests">−</button><input id="{fid}-g" name="guests" type="text" inputmode="numeric" value="2" readonly><button type="button" data-d="1" aria-label="More guests">+</button></div><em class="err"></em>
+      <div class="stepper"{gattr}><button type="button" data-d="-1" aria-label="Fewer guests">−</button><input id="{fid}-g" name="guests" type="text" inputmode="numeric" value="{gval}" readonly><button type="button" data-d="1" aria-label="More guests">+</button></div><em class="err"></em>
     </div>
     <div class="rf"><label for="{fid}-n">Guest Name <b>*</b></label><input id="{fid}-n" name="name" type="text" autocomplete="name" placeholder="Your full name"><em class="err"></em></div>
     <div class="rf"><label for="{fid}-p">Contact Number <b>*</b></label><input id="{fid}-p" name="phone" type="tel" autocomplete="tel" placeholder="(918) 000-0000"><em class="err"></em></div>
     <div class="rf"><label for="{fid}-e">Email ID <b>*</b></label><input id="{fid}-e" name="email" type="email" autocomplete="email" placeholder="you@example.com"><em class="err"></em></div>
-    <div class="rf full"><label for="{fid}-m">Message</label><textarea id="{fid}-m" name="message" rows="3" placeholder="Special occasion, dietary needs, seating preference…"></textarea></div>
+    <div class="rf full"><label for="{fid}-m">Message</label><textarea id="{fid}-m" name="message" rows="3" placeholder="{mph}"></textarea></div>
   </div>
-  <button class="btn btn-lg rsubmit" type="submit"><span>{'Reserve for This Event' if event else 'Reserve a Table'}</span></button>
+  <button class="btn btn-lg rsubmit" type="submit"><span>{sub}</span></button>
   <p class="form-status" role="status" aria-live="polite"></p>
-  <div class="rsuccess" hidden><span class="rs-check">{IC['check']}</span><h4>Request received!</h4><p class="rs-sum"></p><p>We’ll confirm your reservation shortly.</p></div>
+  <div class="rsuccess" hidden><span class="rs-check">{IC['check']}</span><h4>Request received!</h4><p class="rs-sum"></p><p>{ok}</p></div>
 </form>"""
 
 
@@ -648,7 +654,7 @@ def banquet_page():
       <p class="reveal">We have <b>{sq(6000, "span")} <i class="u">sq. ft.</i></b> of meeting and event space, including two ballrooms. Make the most of on-site catering, A/V, and WiFi. Our event staff can help you plan every detail.</p>
       <ul class="bq-tags reveal"><li>On-site catering</li><li>A/V</li><li>WiFi</li><li>Two ballrooms</li></ul>
       <div class="unit-toggle reveal" role="group" aria-label="Units"><button type="button" class="on" data-u="ft">sq. ft.</button><button type="button" data-u="m">sq. m.</button></div>
-      <a class="btn" href="contact.html">Plan Your Event {IC['arrow']}</a>
+      <a class="btn" href="#banquet-form">Plan Your Event {IC['arrow']}</a>
     </div>
     <div class="bq-pics reveal">
       <img class="p1" src="images/private-dining.webp" alt="Private dining room set for an event" width="900" height="600" decoding="async">
@@ -686,7 +692,18 @@ def banquet_page():
 </section>
 <section class="sec dark pattern-plate bq-cta-sec">
       <div class="wrap bq-cta reveal"><h3>Let’s plan something memorable</h3><p>Weddings, rehearsal dinners, corporate meetings and celebrations — tell us about your event.</p>
-      <div class="ev-actions"><a class="btn" href="contact.html">Send an Inquiry {IC['arrow']}</a><a class="btn btn-ghost" href="{TEL_EXT}">Call {PHONE_EXT}</a></div></div>
+      <div class="ev-actions"><a class="btn" href="#banquet-form">Send an Inquiry {IC['arrow']}</a><a class="btn btn-ghost" href="{TEL_EXT}">Call {PHONE_EXT}</a></div></div>
+</section>
+<section class="reserve banquet-form" id="banquet-form">
+  <div class="reserve-bg" data-speed="0.2" style="--bg:url(../images/private-mural.webp)"></div><div class="reserve-shade"></div>
+  <div class="wrap reserve-in">
+    <div class="reserve-card rcard reveal">
+      <span class="eyebrow">Plan Your Event</span>
+      <h2>Banquet Inquiry</h2><span class="orn"><i></i></span>
+      <p class="r-note">Tell us about your event, or call <a href="{TEL_EXT}">{PHONE_EXT}</a>.</p>
+      {res_form("bqForm", banquet=True)}
+    </div>
+  </div>
 </section>
 </main>
 """ + footer()

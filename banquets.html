@@ -39,7 +39,7 @@
       <p class="reveal">We have <b><span class="sq" data-sqft="6000">6,000</span> <i class="u">sq. ft.</i></b> of meeting and event space, including two ballrooms. Make the most of on-site catering, A/V, and WiFi. Our event staff can help you plan every detail.</p>
       <ul class="bq-tags reveal"><li>On-site catering</li><li>A/V</li><li>WiFi</li><li>Two ballrooms</li></ul>
       <div class="unit-toggle reveal" role="group" aria-label="Units"><button type="button" class="on" data-u="ft">sq. ft.</button><button type="button" data-u="m">sq. m.</button></div>
-      <a class="btn" href="contact.html">Plan Your Event <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn" href="#banquet-form">Plan Your Event <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="bq-pics reveal">
       <img class="p1" src="images/private-dining.webp" alt="Private dining room set for an event" width="900" height="600" decoding="async">
@@ -77,7 +77,42 @@
 </section>
 <section class="sec dark pattern-plate bq-cta-sec">
       <div class="wrap bq-cta reveal"><h3>Let’s plan something memorable</h3><p>Weddings, rehearsal dinners, corporate meetings and celebrations — tell us about your event.</p>
-      <div class="ev-actions"><a class="btn" href="contact.html">Send an Inquiry <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-ghost" href="tel:+19186224000,7143">Call (918) 622-4000 Ext. 7143</a></div></div>
+      <div class="ev-actions"><a class="btn" href="#banquet-form">Send an Inquiry <svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-ghost" href="tel:+19186224000,7143">Call (918) 622-4000 Ext. 7143</a></div></div>
+</section>
+<section class="reserve banquet-form" id="banquet-form">
+  <div class="reserve-bg" data-speed="0.2" style="--bg:url(../images/private-mural.webp)"></div><div class="reserve-shade"></div>
+  <div class="wrap reserve-in">
+    <div class="reserve-card rcard reveal">
+      <span class="eyebrow">Plan Your Event</span>
+      <h2>Banquet Inquiry</h2><span class="orn"><i></i></span>
+      <p class="r-note">Tell us about your event, or call <a href="tel:+19186224000,7143">(918) 622-4000 Ext. 7143</a>.</p>
+      <form class="rform" id="bqForm" data-kind="banquet" data-event="" novalidate>
+  <div class="rgrid">
+    <div class="rf picker" data-picker="date">
+      <label>Event Date <b>*</b></label>
+      <button type="button" class="pk-trigger" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2zm12 8v10H5V10zM7 12h4v4H7z"/></svg><span class="pk-val" data-ph="Select a date">Select a date</span><i class="pk-caret"></i></button>
+      <input type="hidden" name="date"><div class="pk-pop" role="dialog" aria-label="Choose date" hidden></div><em class="err"></em>
+    </div>
+    <div class="rf picker" data-picker="time" data-slots="08:00-22:00">
+      <label>Time <b>*</b></label>
+      <button type="button" class="pk-trigger" aria-haspopup="dialog" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1010 10A10 10 0 0012 2zm4.2 14.2L11 13V7h1.5v5.2l4.5 2.7z"/></svg><span class="pk-val" data-ph="Select a time">Select a time</span><i class="pk-caret"></i></button>
+      <input type="hidden" name="time"><div class="pk-pop" role="dialog" aria-label="Choose time" hidden></div><em class="err"></em>
+    </div>
+    <div class="rf">
+      <label for="bqForm-g">Number of Guests <b>*</b></label>
+      <div class="stepper" data-min="10" data-max="500" data-step="10"><button type="button" data-d="-1" aria-label="Fewer guests">−</button><input id="bqForm-g" name="guests" type="text" inputmode="numeric" value="50" readonly><button type="button" data-d="1" aria-label="More guests">+</button></div><em class="err"></em>
+    </div>
+    <div class="rf"><label for="bqForm-n">Guest Name <b>*</b></label><input id="bqForm-n" name="name" type="text" autocomplete="name" placeholder="Your full name"><em class="err"></em></div>
+    <div class="rf"><label for="bqForm-p">Contact Number <b>*</b></label><input id="bqForm-p" name="phone" type="tel" autocomplete="tel" placeholder="(918) 000-0000"><em class="err"></em></div>
+    <div class="rf"><label for="bqForm-e">Email ID <b>*</b></label><input id="bqForm-e" name="email" type="email" autocomplete="email" placeholder="you@example.com"><em class="err"></em></div>
+    <div class="rf full"><label for="bqForm-m">Message</label><textarea id="bqForm-m" name="message" rows="3" placeholder="Tell us about your event: type, setup, catering, A/V…"></textarea></div>
+  </div>
+  <button class="btn btn-lg rsubmit" type="submit"><span>Send Inquiry</span></button>
+  <p class="form-status" role="status" aria-live="polite"></p>
+  <div class="rsuccess" hidden><span class="rs-check"><svg viewBox="0 0 24 24"><path d="M9 16.200L4.800 12l-1.400 1.400L9 19 21 7l-1.400-1.400z"/></svg></span><h4>Request received!</h4><p class="rs-sum"></p><p>We’ll be in touch shortly to plan your event.</p></div>
+</form>
+    </div>
+  </div>
 </section>
 </main>
 <footer class="footer">

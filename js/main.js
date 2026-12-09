@@ -290,7 +290,8 @@ const FORM_ENDPOINT = '';
     const st = $('.form-status', form), btn = $('.rsubmit', form);
     const stepIn = $('.stepper input', form);
     $$('.stepper button', form).forEach(b => b.addEventListener('click', () => {
-      stepIn.value = Math.min(20, Math.max(1, (+stepIn.value || 1) + +b.dataset.d));
+      const sp = $('.stepper', form).dataset, mn = +sp.min || 1, mx = +sp.max || 20, sz = +sp.step || 1;
+      stepIn.value = Math.min(mx, Math.max(mn, (+stepIn.value || mn) + sz * +b.dataset.d));
     }));
     const msg = { date: 'Please choose a date.', time: 'Please choose a time.', name: 'Please enter the guest name.', phone: 'Please enter a valid contact number.', email: 'Please enter a valid email address.' };
     const ok = {
