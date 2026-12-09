@@ -685,15 +685,6 @@ def banquet_page():
   </div>
 </section>
 
-<section class="sec light">
-  <div class="wrap">{section_head("Our spaces", "A look <em>inside</em>")}
-    <div class="bq-gal">{gal}</div>
-  </div>
-</section>
-<section class="sec dark pattern-plate bq-cta-sec">
-      <div class="wrap bq-cta reveal"><h3>Let’s plan something memorable</h3><p>Weddings, rehearsal dinners, corporate meetings and celebrations — tell us about your event.</p>
-      <div class="ev-actions"><a class="btn" href="#banquet-form">Send an Inquiry {IC['arrow']}</a><a class="btn btn-ghost" href="{TEL_EXT}">Call {PHONE_EXT}</a></div></div>
-</section>
 <section class="reserve banquet-form" id="banquet-form">
   <div class="reserve-bg" data-speed="0.2" style="--bg:url(../images/private-mural.webp)"></div><div class="reserve-shade"></div>
   <div class="wrap reserve-in">
@@ -704,6 +695,16 @@ def banquet_page():
       {res_form("bqForm", banquet=True)}
     </div>
   </div>
+</section>
+
+<section class="sec light">
+  <div class="wrap">{section_head("Our spaces", "A look <em>inside</em>")}
+    <div class="bq-gal">{gal}</div>
+  </div>
+</section>
+<section class="sec dark pattern-plate bq-cta-sec">
+      <div class="wrap bq-cta reveal"><h3>Let’s plan something memorable</h3><p>Weddings, rehearsal dinners, corporate meetings and celebrations — tell us about your event.</p>
+      <div class="ev-actions"><a class="btn" href="#banquet-form">Send an Inquiry {IC['arrow']}</a><a class="btn btn-ghost" href="{TEL_EXT}">Call {PHONE_EXT}</a></div></div>
 </section>
 </main>
 """ + footer()
