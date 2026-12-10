@@ -380,6 +380,7 @@ def contact_page():
         <div class="field"><input id="em" name="email" type="email" placeholder=" " autocomplete="email" required><label for="em">Email Address *</label><em></em></div>
         <div class="field"><input id="sb" name="subject" type="text" placeholder=" " required><label for="sb">Subject *</label><em></em></div>
         <div class="field"><textarea id="ms" name="message" rows="5" placeholder=" " required></textarea><label for="ms">Message *</label><em></em></div>
+        <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
         <button class="btn btn-lg" type="submit"><span>Send Message</span></button>
         <p class="form-status" id="fstatus" role="status" aria-live="polite"></p>
       </form>
@@ -441,6 +442,7 @@ def res_form(fid, event=None, banquet=False):
     <div class="rf"><label for="{fid}-e">Email ID <b>*</b></label><input id="{fid}-e" name="email" type="email" autocomplete="email" placeholder="you@example.com"><em class="err"></em></div>
     <div class="rf full"><label for="{fid}-m">Message</label><textarea id="{fid}-m" name="message" rows="3" placeholder="{mph}"></textarea></div>
   </div>
+  <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
   <button class="btn btn-lg rsubmit" type="submit"><span>{sub}</span></button>
   <p class="form-status" role="status" aria-live="polite"></p>
   <div class="rsuccess" hidden><span class="rs-check">{IC['check']}</span><h4>Request received!</h4><p class="rs-sum"></p><p>{ok}</p></div>
@@ -704,6 +706,54 @@ def banquet_page():
 </main>
 """ + footer()
 
+# ───────────────────────── THANK-YOU PAGES (one per form) ─────────────────────────
+TY = {
+    "contact": dict(eyebrow="Message sent", title="Thank <em>you</em>", icon="phone",
+        lead="Your message is on its way to our team. We’ll get back to you as soon as we can.",
+        steps=[("We read it", "Our team reviews your message."), ("We reply", "You’ll hear from us by email or phone."), ("Come visit", "Steaks, cocktails and a warm fireplace await.")],
+        ctas=[("Back to Home", "index.html", True), ("View Menu", "food.html", False)], img="lounge"),
+    "reservation": dict(eyebrow="Reservation request received", title="See you <em>soon</em>", icon="cal",
+        lead="We’ve received your reservation request and will confirm it shortly by phone or email.",
+        steps=[("Request received", "Your table details are with our host team."), ("We confirm", "Expect a call or email to confirm your table."), ("Enjoy your evening", "Dinner is served 5p – 10p daily.")],
+        ctas=[("Back to Home", "index.html", True), ("View Menu", "food.html", False)], img="dining-fireplace"),
+    "event": dict(eyebrow="Event reservation received", title="You’re on the <em>list</em>", icon="ticket",
+        lead="Thanks for reserving a spot at our event. We’ll confirm your table shortly by phone or email.",
+        steps=[("Request received", "Your event reservation is with our team."), ("We confirm", "Expect a call or email to confirm."), ("Enjoy the night", "Arrive at your chosen time — entry is free.")],
+        ctas=[("Back to the Event", "events.html", True), ("All Events", "events.html", False)], img="bar"),
+    "banquet": dict(eyebrow="Banquet inquiry received", title="Let’s plan <em>together</em>", icon="list",
+        lead="Thank you for your interest in hosting with us. Our events team will review your details and be in touch shortly.",
+        steps=[("Inquiry received", "Your event details are with our events team."), ("We reach out", "We’ll discuss rooms, menus and your date."), ("We plan it all", "Catering, A/V and every detail handled.")],
+        ctas=[("Back to Banquets", "banquets.html", True), ("Back to Home", "index.html", False)], img="private-dining"),
+}
+
+
+def thank_you_page(kind):
+    t = TY[kind]
+    steps = "".join(f'<li><b>{i}</b><div><h4>{a}</h4><p>{b}</p></div></li>' for i, (a, b) in enumerate(t["steps"], 1))
+    ctas = "".join(
+        f'<a class="btn{"" if main else " btn-ghost"}" href="{h}"{" data-ty=back" if (kind == "event" and main) else ""}>{lbl}</a>'
+        for lbl, h, main in t["ctas"])
+    return head(f'{t["eyebrow"]} | Cyrus Steakhouse & Bar', "Thank you — Cyrus Steakhouse & Bar, Tulsa.", "subpage",
+                '<meta name="robots" content="noindex">') + header("") + f"""
+<main>
+<section class="ty pattern-plate" data-type="{kind}">
+  <div class="ty-bg" style="--bg:url(../images/{t["img"]}.webp)"></div><div class="ty-shade"></div>
+  <div class="wrap ty-in">
+    <div class="ty-card">
+      <span class="ty-ring"><svg viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24"/><path d="M15 27l8 8 14-16"/></svg></span>
+      <span class="eyebrow">{t["eyebrow"]}</span>
+      <h1>{t["title"]}<span data-ty="name"></span></h1>
+      <p class="ty-lead">{t["lead"]}</p>
+      <div class="ty-sum" hidden></div>
+      <ol class="ty-steps">{steps}</ol>
+      <div class="ty-cta">{ctas}</div>
+      <p class="ty-call">Need something sooner? Call <a href="{TEL_EXT}">{PHONE_EXT}</a></p>
+    </div>
+  </div>
+</section>
+</main>
+""" + footer()
+
 
 def write(name, html):
     with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
@@ -719,5 +769,7 @@ if __name__ == "__main__":
     write("contact.html", contact_page())
     write("events.html", events_page())
     write("banquets.html", banquet_page())
+    for _k in TY:
+        write(f"thank-you-{_k}.html", thank_you_page(_k))
     for _e in EVENTS:
         write(f"event-{_e['slug']}.html", event_page(_e))

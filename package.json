@@ -1,0 +1,7 @@
+{
+  "name": "cyrus-steakhouse",
+  "private": true,
+  "description": "Cyrus Steakhouse & Bar website (static) + /api/submit form handler",
+  "dependencies": { "nodemailer": "^6.9.16" },
+  "engines": { "node": ">=18" }
+}

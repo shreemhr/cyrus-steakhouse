@@ -2,7 +2,9 @@
 
 // Contact form: paste your form service URL (Formspree, Getform, Netlify, your own API...).
 // Leave empty to run the form in demo mode (validates, shows success, sends nothing).
-const FORM_ENDPOINT = '';
+/* Forms post to the serverless function in /api/submit (email + Google Sheet — see README / SETUP.md).
+   On a plain static host (no /api) it falls back to demo mode so the thank-you flow can still be previewed. */
+const FORM_ENDPOINT = '/api/submit';
 
 (() => {
   const $ = (s, c = document) => c.querySelector(s);
@@ -181,6 +183,20 @@ const FORM_ENDPOINT = '';
     lb.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) show(idx + (d < 0 ? 1 : -1)); });
   }
 
+
+  /* ═════════ shared form submit + individual thank-you pages ═════════ */
+  const submitForm = async (type, data) => {
+    data.type = type;
+    const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+    const j = await r.json().catch(() => null);
+    if (!j) { await new Promise(x => setTimeout(x, 700)); console.info('Demo mode (no /api/submit on this host):', data); return; }   // static preview
+    if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+  };
+  const goThanks = (type, info) => {
+    try { sessionStorage.setItem('cyrusThanks', JSON.stringify(Object.assign({ type }, info))); } catch (e) {}
+    location.href = `thank-you-${type}.html`;
+  };
+
   /* contact form */
   const form = $('#cform');
   if (form) {
@@ -192,19 +208,16 @@ const FORM_ENDPOINT = '';
       $('em', f).textContent = ok ? '' : msgs[el.id];
       return ok;
     };
-    $$('input,textarea', form).forEach(el => { el.addEventListener('blur', () => check(el)); el.addEventListener('input', () => el.closest('.field').classList.contains('err') && check(el)); });
+    $$('input:not([name=website]),textarea', form).forEach(el => { el.addEventListener('blur', () => check(el)); el.addEventListener('input', () => el.closest('.field').classList.contains('err') && check(el)); });
     form.addEventListener('submit', async e => {
       e.preventDefault(); st.className = 'form-status'; st.textContent = '';
-      const bad = $$('input,textarea', form).filter(el => !check(el));
+      const bad = $$('input:not([name=website]),textarea', form).filter(el => !check(el));
       if (bad.length) { bad[0].focus(); return; }
       btn.classList.add('loading');
       try {
-        if (FORM_ENDPOINT) {
-          const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(form))) });
-          if (!r.ok) throw new Error(r.status);
-        } else { await new Promise(r => setTimeout(r, 900)); console.info('Demo mode: set FORM_ENDPOINT in js/main.js to send messages.'); }
-        st.textContent = 'Thank you! Your message has been sent — we’ll be in touch soon.'; st.classList.add('ok'); form.reset();
-        $$('.field', form).forEach(f => f.classList.remove('err'));
+        const d = Object.fromEntries(new FormData(form));
+        await submitForm('contact', d);
+        return goThanks('contact', { name: d.first, email: d.email });
       } catch (err) {
         st.textContent = 'Sorry, something went wrong. Please call us at (918) 622-4000 Ext. 7143.'; st.classList.add('bad');
       }
@@ -313,17 +326,13 @@ const FORM_ENDPOINT = '';
       const bad = ['date', 'time', 'name', 'phone', 'email'].filter(n => !check(n));
       if (bad.length) { const f = field(bad[0]).closest('.rf'); (f.querySelector('button.pk-trigger') || field(bad[0])).focus(); return; }
       const data = Object.fromEntries(new FormData(form));
-      data.type = form.dataset.kind; if (form.dataset.event) data.event = form.dataset.event;
+      if (form.dataset.event) data.event = form.dataset.event;
       btn.classList.add('loading');
       try {
-        if (FORM_ENDPOINT) {
-          const r = await fetch(FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
-          if (!r.ok) throw new Error(r.status);
-        } else { await new Promise(r => setTimeout(r, 900)); console.info('Demo mode: set FORM_ENDPOINT in js/main.js to send reservations.', data); }
+        await submitForm(form.dataset.kind, data);
         const g = +data.guests;
-        $('.rs-sum', form).textContent = `${form.dataset.event ? form.dataset.event + ' · ' : ''}${longDate(fromIso(data.date))} · ${data.time} · ${g} ${g === 1 ? 'guest' : 'guests'}`;
-        form.classList.add('done'); $('.rsuccess', form).hidden = false;
-        form.closest('.rcard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return goThanks(form.dataset.kind, { name: data.name, email: data.email, event: form.dataset.event || '', eventUrl: form.dataset.event ? location.pathname.split('/').pop() : '',
+          date: longDate(fromIso(data.date)), time: data.time, guests: `${g} ${g === 1 ? 'guest' : 'guests'}` });
       } catch (err) {
         st.textContent = 'Sorry, something went wrong. Please call us at (918) 622-4000 Ext. 7143.'; st.classList.add('bad');
       }
@@ -376,4 +385,17 @@ const FORM_ENDPOINT = '';
       counts.forEach(c=>{if(c.hasAttribute('data-sqft')&&c._done)c.textContent=fmt(target(c))});
       $$('.u').forEach(u=>u.textContent=unit==='m'?'sq. m.':'sq. ft.')}));
   })();
+
+  addEventListener('pageshow', e => e.persisted && $$('.loading').forEach(b => b.classList.remove('loading')));
+
+  /* thank-you pages: show what was submitted (kept in this tab only, never in the URL) */
+  const ty = $('.ty');
+  if (ty) {
+    let info = {}; try { info = JSON.parse(sessionStorage.getItem('cyrusThanks') || '{}'); } catch (e) {}
+    if (info.type !== ty.dataset.type) info = {};
+    const rows = [['event', 'Event'], ['date', 'Date'], ['time', 'Time'], ['guests', 'Party'], ['name', 'Name']].filter(([k]) => info[k] && !(info.type === 'contact' && k === 'name'));
+    if (rows.length) { const box = $('.ty-sum', ty); box.innerHTML = rows.map(([k, l]) => `<div><small>${l}</small><b></b></div>`).join(''); $$('b', box).forEach((b, i) => b.textContent = info[rows[i][0]]); box.hidden = false; }
+    if (info.name) $$('[data-ty=name]', ty).forEach(el => el.textContent = ', ' + info.name.split(' ')[0]);
+    if (info.eventUrl) { const a = $('[data-ty=back]', ty); if (a) a.href = info.eventUrl; }
+  }
 })();
