@@ -24,7 +24,7 @@ MAP = ("https://www.google.com/maps?sll=36.114981,-95.892804&q=3332+South+79th+E
 
 NAV = [("Home", "index.html#home-section"), ("Restaurant", "index.html#restaurant-section"),
        ("Menu", "food.html"), ("Events", "events.html"), ("Banquets", "banquets.html"),
-       ("Reservations", "index.html#reservations-section"), ("Gallery", "gallery.html"),
+       ("Gallery", "gallery.html"),
        ("Contact Us", "contact.html")]
 
 SLIDES = [
@@ -380,7 +380,7 @@ def contact_page():
         <div class="field"><input id="em" name="email" type="email" placeholder=" " autocomplete="email" required><label for="em">Email Address *</label><em></em></div>
         <div class="field"><input id="sb" name="subject" type="text" placeholder=" " required><label for="sb">Subject *</label><em></em></div>
         <div class="field"><textarea id="ms" name="message" rows="5" placeholder=" " required></textarea><label for="ms">Message *</label><em></em></div>
-        <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0">
         <button class="btn btn-lg" type="submit"><span>Send Message</span></button>
         <p class="form-status" id="fstatus" role="status" aria-live="polite"></p>
       </form>
@@ -442,7 +442,7 @@ def res_form(fid, event=None, banquet=False):
     <div class="rf"><label for="{fid}-e">Email ID <b>*</b></label><input id="{fid}-e" name="email" type="email" autocomplete="email" placeholder="you@example.com"><em class="err"></em></div>
     <div class="rf full"><label for="{fid}-m">Message</label><textarea id="{fid}-m" name="message" rows="3" placeholder="{mph}"></textarea></div>
   </div>
-  <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+  <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0">
   <button class="btn btn-lg rsubmit" type="submit"><span>{sub}</span></button>
   <p class="form-status" role="status" aria-live="polite"></p>
   <div class="rsuccess" hidden><span class="rs-check">{IC['check']}</span><h4>Request received!</h4><p class="rs-sum"></p><p>{ok}</p></div>
